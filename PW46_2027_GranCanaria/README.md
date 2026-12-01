@@ -78,7 +78,18 @@ List of registered participants so far (names will be added here after processin
 <!-- Participants list is updated programmatically, please don't remove the comments -->
 <!-- Participants list start -->
 
-
+1. Csaba Pinter, EBATINCA, Spain
+1. Steve Pieper, Isomics, Inc., USA
+1. Ron Kikinis, Brigham and Women's Hospital, Harvard Medical School, USA
+1. Andriy Fedorov, Brigham and Women's Hospital, USA
+1. Simon Drouin, École de Technologie Supérieure, Canada
+1. Andres Diaz-Pinto, NVIDIA, UK
+1. Carl-Fredrik Westin, PhD, Brigham and Women's Hospital, Harvard Medical School, USA
+1. Benoit Verreman, ETS, Canada
+1. Javier Blazquez Sanchez, Universidad Carlos III de Madrid, España
+1. Cristian roberto flores santillan, Universidad de cordoba, España
+1. Ahmed BEN AKOUCHE, Institut des systèmes intelligents et robotique (ISIR) - Sorbonne Université, France
+1. Paolo Zaffino, Magna Graecia University of Catanzaro, Italy
 
 <!-- Participants list end -->
 
