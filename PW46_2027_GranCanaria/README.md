@@ -59,7 +59,7 @@ The **Discord** application is used to communicate between team members and orga
 {% include calendar.md from="2027-01-25" to="2027-01-29"%}
 
 ## Breakout sessions
-
+* Use of AI for research and development ([working document](https://docs.google.com/document/d/1fVsScPTOpFBH6UZ3p_nLZ_ujxvJ0G6gk9Q8ptLwtCWU/edit?usp=sharing))
 
 ## Projects
 
