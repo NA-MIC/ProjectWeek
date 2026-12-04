@@ -65,7 +65,11 @@ https://bellehumeur-engineering.com/worklist-client
 <!-- Add pictures and links to videos that demonstrate what has been accomplished. -->
 
 
-<img width="1501" height="405" alt="image" src="https://github.com/user-attachments/assets/c8951c16-d563-4dff-b79c-3286d8e394d4" />
+<img width="1418" height="737" alt="image" src="https://github.com/user-attachments/assets/4a0550ee-1533-4f44-9efb-6bf02018f50b" />
+
+
+
+
 
 
 <img width="1632" height="917" alt="image" src="https://github.com/user-attachments/assets/92a22710-497c-4265-9018-b6cf609dcf16" />
