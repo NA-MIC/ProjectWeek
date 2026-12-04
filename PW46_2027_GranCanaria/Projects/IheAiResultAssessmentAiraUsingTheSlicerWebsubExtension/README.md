@@ -3,7 +3,7 @@ layout: pw46-project
 
 permalink: /:path/
 
-project_title: IHE AI Result Assessment AIRA using the Slicer WebSub extension
+project_title: IHE AI Result Assessment using the Slicer WebSub extension
 category: Segmentation / Classification / Landmarking
 presenter_location: 
 
@@ -40,7 +40,7 @@ Interoperability is the goal so the AI assessment application should work with m
 <!-- Describe here HOW you would like to achieve the objectives stated above. -->
 
 
-We will use [Slicer WebSub extension](https://github.com/mbellehumeur/SlicerWebSub) with the DFKZ tumour detection models.
+We will use [Slicer WebSub extension](https://github.com/mbellehumeur/SlicerWebSub) with the DKFZ tumour detection models.
 Three objects will be generated: new labelmap, assessment status SR, KOS rejection note.
 Modifying existing TID1500 is not in scope.
 
@@ -68,7 +68,8 @@ https://bellehumeur-engineering.com/worklist-client
 <img width="1501" height="405" alt="image" src="https://github.com/user-attachments/assets/c8951c16-d563-4dff-b79c-3286d8e394d4" />
 
 
-<img width="800" height="600" alt="image" src="https://github.com/user-attachments/assets/c21d0645-75db-4b7d-96e3-da3be84bcf45" />
+<img width="1632" height="917" alt="image" src="https://github.com/user-attachments/assets/92a22710-497c-4265-9018-b6cf609dcf16" />
+
 
 
 
