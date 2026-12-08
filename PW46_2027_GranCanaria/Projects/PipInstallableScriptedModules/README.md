@@ -8,9 +8,19 @@ category: Infrastructure
 presenter_location:
 
 key_investigators:
-  - name: Thibault Pelletier
-    affiliation: Kitware SAS
-    country: France
+
+- name: Thibault Pelletier
+  affiliation: Kitware SAS
+  country: France
+
+- name: Kyle Sunderland
+  affiliation: Queen's Univ.
+  country: Canada
+
+- name: Ebrahim Ebrahim
+  affiliation: Kitware
+  country: USA
+
 ---
 
 # Project Description
