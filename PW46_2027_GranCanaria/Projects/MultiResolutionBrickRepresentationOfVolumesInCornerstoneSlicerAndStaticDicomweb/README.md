@@ -14,6 +14,10 @@ key_investigators:
   affiliation: Radical Imaging
   country: Canada
 
+- name: Andras Lasso
+  
+- name: Andrey Federov
+
 ---
 
 # Project Description
@@ -74,5 +78,25 @@ _No response_
      If possible, also add links to sample data, and to any relevant publications. -->
 
 
-https://github.com/RadicalImaging/Static-DICOMWeb
+https://github.com/cornerstonejs/cornerstone3D/pull/2931 Multi-resolution display rendering in CS3D
+
+https://github.com/OHIF/Viewers/pull/6295  Multi-resolution use in OHIF for rendering (not loading)
+
+Suggest using human cryosections IDC study 1.3.6.1.4.1.5962.1.2.0.1672334394.26545
+
+Look at Zarr for encoding instead of JLS multi-dimensional
+
+## Introduction to Static DICOMweb
+
+- https://github.com/RadicalImaging/Static-DICOMWeb
+- Provided by Radical Imaging
+- Primary Author: Bill Wallace
+- See https://viewer-dev.ohif.org for example usage from a viewer
+
+Static DICOMweb is a dcmjs based tool set that converts DICOM part 10 files into static DICOMweb based
+files for metadata, frame encoding and bulkdata.  This enables DICOMweb servers to just serve the basic
+data files needed for viewing from S3 or a static file system without further processing. 
+
+This includes additional processing for things like legacy enhanced multiframe encoding, thumbnail generation,
+rendering and now the brick format as specified above.
 
