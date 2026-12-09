@@ -94,6 +94,7 @@ List of registered participants so far (names will be added here after processin
 1. Mamadou Samba Camara, Cheikh Anta Diop University of Dakar, Senegal, Senegal
 1. Thibault PELLETIER, Kitware SAS, France
 1. Rafael, Oslo University Hospital / NTNU, Norway
+1. Davide Punzo, freelancer, France
 
 <!-- Participants list end -->
 
