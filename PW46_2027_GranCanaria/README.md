@@ -92,6 +92,8 @@ List of registered participants so far (names will be added here after processin
 1. Paolo Zaffino, Magna Graecia University of Catanzaro, Italy
 1. Tina Kapur, Brigham and Women's Hospital, Harvard Medical School, USA
 1. Mamadou Samba Camara, Cheikh Anta Diop University of Dakar, Senegal, Senegal
+1. Thibault PELLETIER, Kitware SAS, France
+1. Rafael, Oslo University Hospital / NTNU, Norway
 
 <!-- Participants list end -->
 
