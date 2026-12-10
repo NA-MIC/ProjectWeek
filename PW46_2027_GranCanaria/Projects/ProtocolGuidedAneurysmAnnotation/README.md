@@ -28,6 +28,12 @@ Compare two explicit neck definitions on one angiogram while holding the scan, s
 
 A native Slicer prototype already displays a public time-of-flight MR angiogram, its supplied sac and artery labels, and simulated flow on the segmented lumen. Earlier text-guided boundary tests on aortic CT gave mixed results. The paired aneurysm-neck annotation and independent expert comparisons are the proposed Project Week experiment.
 
+## Technologies used
+
+- **Source images and labels.** pynrrd reads the public MR angiogram and pydicom writes a derived DICOM series, preserving voxel values and orientation. Slicer’s DICOM module imports the scan. Its Segmentation and Segment Editor tools display and edit the supplied sac and parent-artery labels against the original anatomy. [pydicom](https://pydicom.github.io/) · [Slicer Segment Editor](https://slicer.readthedocs.io/en/latest/user_guide/modules/segmenteditor.html)
+- **Text-guided drafting.** In the earlier aortic CT experiment, an OpenAI GPT model interpreted the written instruction and the nnInteractive Agent placed spatial prompts. nnInteractive produced a 3D candidate. The aneurysm module can hand the selected scan to that agent. The comparison of two written aneurysm-neck rules still needs independent expert outlines. [nnInteractive Agent](https://github.com/MIC-DKFZ/nninteractive-agent)
+- **Geometry and flow.** For the existing flow example, PyVista and VTK clip and prepare the vessel surface, and TetGen fills the lumen with a tetrahedral mesh. SlicerSimVascular writes the case inputs. A Docker container runs svMultiPhysics with prescribed flow conditions, and Slicer displays velocity, pressure and wall shear. The neck-width experiment can be performed directly on the reviewed masks. [PyVista](https://docs.pyvista.org/) · [SlicerSimVascular](https://github.com/SimVascular/SlicerSimVascular) · [svMultiPhysics](https://github.com/SimVascular/svMultiPhysics)
+
 # Illustrations
 
 ![Public MR angiogram in 3D Slicer. The supplied mask separates the aneurysm sac (orange) and parent artery (blue).](media/aneurysm-anatomy.png)
