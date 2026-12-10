@@ -8,6 +8,9 @@ key_investigators:
   - name: Andres Diaz-Pinto
     affiliation: NVIDIA
     country: UK
+  - name: Dr. Ken Butcher
+    affiliation: University of New South Wales
+    country: Australia
 ---
 
 # Project Description
