@@ -1,7 +1,7 @@
 ---
 layout: pw46-project
 permalink: /:path/
-project_title: Annotation review in SlicerWeb and SlicerLive with MONAI Label
+project_title: Agentic annotation review in SlicerWeb
 category: Cloud / Web
 presenter_location: In-person
 key_investigators:
