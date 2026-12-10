@@ -8,11 +8,14 @@ key_investigators:
   - name: Andres Diaz-Pinto
     affiliation: NVIDIA
     country: UK
+  - name: Stephen Aylward
+    affiliation: NVIDIA
+    country: USA
 ---
 
 # Project Description
 
-If a virtual ultrasound probe presses the chest twice at the same angle and heartbeat phase, does it recover the same cardiac view? In this Slicer scene, a simulated Franka arm presses a CT-derived chest. A common displacement field moves both the CT and the surfaces used to synthesize the echo. A separate aortic flow calculation provides cardiovascular context.
+If a virtual ultrasound probe presses the chest twice at the same angle and heartbeat phase, does it recover the same cardiac view? In this Slicer scene, a simulated Franka arm presses a CT-derived chest. A common displacement field moves both the CT and the surfaces used to synthesize the echo. A separate aortic flow calculation provides cardiovascular context. The heart and breathing motion are derived from data shared through the [MONAI Physio repository](https://github.com/Project-MONAI/monai-physio).
 
 [Watch the four Slicer clips](#illustrations)
 
