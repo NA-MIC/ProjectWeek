@@ -28,6 +28,14 @@ Move from a repeatable press at one recorded location to a second probe location
 
 The existing replay uses precomputed Newton deformation, a Franka motion path and RaySim ultrasound. At the repeated peak of a prescribed 24 mm press, the same pose and heartbeat phase produced identical CT sections and echoes. Cardiac and respiratory motion come from separate donor data. Aortic flow is simulated with svMultiPhysics under assumed boundary conditions. Agreement on repeat tests the mechanics of the replay. Tissue stiffness and probe force would need independent measurements.
 
+## Technologies used
+
+- **Robot model and motion.** The demo reads the Franka Panda joint definitions, limits and link meshes from the ROS package `franka_description`, supplied with the Isaac Sim URDF importer. SciPy solves joint-limited inverse kinematics for each prescribed probe pose. Slicer replays the joint transforms directly, without starting a ROS controller. [Franka ROS package](https://github.com/frankarobotics/franka_ros) · [SciPy solver](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html)
+- **Tissue contact and CT.** Newton’s Vertex Block Descent solver uses NVIDIA Warp to precompute displacement of a tetrahedral chest-wall mesh. PyTorch on CUDA applies that displacement to the CT voxels. The same field moves the tissue surfaces used for ultrasound. [Newton](https://github.com/newton-physics/newton) · [Warp](https://github.com/NVIDIA/warp)
+- **Synthetic ultrasound.** RaySim from Isaac for Healthcare uses CUDA and OptiX to trace the probe beam through the deformed tissue, bone and blood interfaces and generate the grayscale B-mode frames. [RaySim ultrasound simulator](https://github.com/isaac-for-healthcare/i4h-sensor-simulation/tree/main/ultrasound-simulator)
+- **Heart motion and aortic flow.** Gated heart and breathing data distributed through MONAI Physio supply donor motion. svMultiPhysics computes aortic velocity and pressure at prescribed vessel shapes. PyVista and VTK turn the results into streamlines for the integrated replay. [MONAI Physio](https://github.com/Project-MONAI/monai-physio) · [svMultiPhysics](https://github.com/SimVascular/svMultiPhysics)
+- **Slicer playback.** Python and Qt synchronize the robot transforms, volume rendering, beating surfaces, probe-aligned CT and precomputed echo. The repeat-press clip uses matching heartbeat phases so the two indentations can be compared directly.
+
 # Illustrations
 
 ![The Franka probe and its acoustic window in a Slicer 3D view of the segmented chest.](media/slicer-window.png)
