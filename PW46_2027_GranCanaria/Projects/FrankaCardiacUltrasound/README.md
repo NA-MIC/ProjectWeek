@@ -14,6 +14,8 @@ key_investigators:
 
 If a virtual ultrasound probe presses the chest twice at the same angle and heartbeat phase, does it recover the same cardiac view? In this Slicer scene, a simulated Franka arm presses a CT-derived chest. A common displacement field moves both the CT and the surfaces used to synthesize the echo. A separate aortic flow calculation provides cardiovascular context.
 
+[Watch the four Slicer clips](#illustrations)
+
 ## Objective
 
 Move from a repeatable press at one recorded location to a second probe location. Use the CT skin edge and the image from the moving probe to check that contact, anatomy and ultrasound remain aligned.
@@ -38,17 +40,39 @@ The existing replay uses precomputed Newton deformation, a Franka motion path an
 
 # Illustrations
 
-![The Franka probe and its acoustic window in a Slicer 3D view of the segmented chest.](media/slicer-window.png)
+## Move from a four-chamber to a two-chamber view
 
-The Franka probe and its acoustic window in a Slicer 3D view of the segmented chest.
+Watch the probe tilt and press against the chest. The gold sector on the upper-right CT marks the imaging plane. The lower-right panel shows the synthetic ultrasound acquired at that pose.
 
-<video controls muted playsinline preload="metadata" aria-label="See the CT indent, rebound and return to the same echo" style="max-width:100%;width:800px" src="media/repeat-press.mp4"></video>
+<video controls muted playsinline preload="none" aria-label="Move from a four-chamber to a two-chamber view" poster="media/four-to-two-chamber-sweep.jpg" src="media/four-to-two-chamber-sweep.mp4" style="max-width:100%;width:800px"></video>
 
-[See the CT indent, rebound and return to the same echo (MP4)](media/repeat-press.mp4). The close-up shows the resting skin outline, the lens and the paired CT and synthetic ultrasound frames. The dotted outline gives a fixed reference while the surface moves.
+[Open video · 13 s](media/four-to-two-chamber-sweep.mp4)
 
-![Probe-aligned CT and synthetic four-chamber ultrasound during contact](media/four-chamber.png)
+## Repeat the press at the same heartbeat phase
 
-At contact, the CT section and synthetic echo share the four-chamber probe plane.
+The dotted outline marks the resting skin. Follow the lens as the CT indents and rebounds, then compare the echo at the peak of each press.
+
+<video controls muted playsinline preload="none" aria-label="Repeat the press at the same heartbeat phase" poster="media/slicer-window.png" src="media/repeat-press.mp4" style="max-width:100%;width:800px"></video>
+
+[Open video · 18 s](media/repeat-press.mp4) · [Open the full Slicer scene screenshot](media/slicer-window.png)
+
+## Lose the acoustic window behind a rib and recover it
+
+At constant contact depth, an 18 mm slide brings a rib into the beam. Watch the synthetic echo darken, then recover when the arm returns to its starting pose.
+
+<video controls muted playsinline preload="none" aria-label="Lose the acoustic window behind a rib and recover it" poster="media/rib-shadow-and-return.jpg" src="media/rib-shadow-and-return.mp4" style="max-width:100%;width:800px"></video>
+
+[Open video · 10 s](media/rib-shadow-and-return.mp4) · [Watch as a looping GIF](media/rib-shadow-and-return.gif)
+
+## Compare aortic flow at the same heartbeat phase
+
+The left side shows the model at rest and the right side shows it under compression. Follow the colour pulse down the aorta in both panels. The aortic streamlines come from CFD. Paths inside the heart are illustrative.
+
+<video controls muted playsinline preload="none" aria-label="Compare aortic flow at the same heartbeat phase" poster="media/matched-aortic-flow.jpg" src="media/matched-aortic-flow.mp4" style="max-width:100%;width:800px"></video>
+
+[Open video · 7 s](media/matched-aortic-flow.mp4)
+
+![The probe-aligned CT and synthetic four-chamber ultrasound at contact.](media/four-chamber.png)
 
 # Background and References
 
