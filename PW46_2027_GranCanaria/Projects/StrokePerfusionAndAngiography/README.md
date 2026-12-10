@@ -28,6 +28,14 @@ Let a second reviewer compare a threshold outline, a continuous injury estimate 
 
 The prototype displays CT contrast curves, CTA anatomy, an experimental tissue-injury score and a follow-up lesion outline in Slicer. In a public-data pilot, a continuous model ranked injured tissue better than a single flow threshold but estimated lesion volume less accurately. This makes both the threshold and the MRI useful comparators. The public film below uses acquired CT perfusion and a separately rendered model overlay. The catheter projection review is a separate capability.
 
+## Technologies used
+
+- **Scan alignment.** NiBabel reads the NIfTI images and their spatial coordinates. SimpleITK resamples scans into the admission reference frame and can estimate a rigid alignment for a follow-up MRI. A lesion outline follows the transform of its parent scan. [SimpleITK](https://simpleitk.org/)
+- **Measured contrast and vessels.** NumPy and SciPy turn the acquired CT time series into enhancement curves and estimate when contrast arrives. For a vessel mask, scikit-image extracts a centreline and SciPy follows connected points to sample a branch.
+- **Perfusion delay.** A separate NumPy/SciPy calculation estimates Tmax by deconvolving the tissue signal against an arterial input curve. Where supplied, RAPID delay outlines serve as an external comparison. The injury model and the delay calculation produce different maps.
+- **Research injury estimate.** A scikit-learn pipeline standardizes perfusion features and fits logistic regression against follow-up MRI lesion labels. The public pilot evaluated the continuous score on held-out patients and compared it with a relative blood-flow threshold. [scikit-learn logistic regression](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression)
+- **Interactive review.** The Python Stroke Fate module uses Qt controls and Slicer’s VTK volumes to link a tissue pick, its curve and the MRI overlay. A separate 3D volume shows measured enhancement inside the scanned slab. Slicer Sequences provides frame-by-frame playback of acquired catheter X-ray projections when available. [Slicer Sequences](https://slicer.readthedocs.io/en/latest/user_guide/modules/sequences.html)
+
 # Illustrations
 
 ![Two tissue regions on the admission CT, their enhancement curves and the surrounding vessels in Slicer.](media/stroke-review.png)
