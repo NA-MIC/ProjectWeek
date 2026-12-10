@@ -28,6 +28,14 @@ Take one CT from an agent draft to an accepted correction. Reopen both revisions
 
 The browser recording shows an nnInteractive Agent kidney and liver draft, a bounded MedGemma liver-gap review and a separate manual right-lobe draft made with Fill between slices. A saved Slicer scene retains all four masks. The recording uses SlicerWeb. SlicerLive and a shared MONAI Label revision history are separate integration milestones.
 
+## Technologies used
+
+- **Browser and workstation.** SlicerWeb runs the viewer in WebAssembly. Pyodide runs the Python review module in the browser and sends the CT, selected slice index, target and, for edits, the current mask to a local Python service. PyTorch, CUDA and Hugging Face Transformers run the vision-language models on the workstation. [SlicerWeb](https://github.com/Slicer/SlicerWeb) · [Pyodide](https://pyodide.org/)
+- **Finding the target.** Qwen3-VL-8B-Instruct has two jobs. It reads three axial CT slices for the initial description. When asked to draft an organ, it reads the selected slice and proposes a bounding box or indicates that it cannot locate the target. [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL)
+- **Creating the mask.** The service maps the box back to CT voxel coordinates. The nnInteractive Agent workspace passes it to the GPU segmentation model, previews the 3D result and commits a separate draft. [nnInteractive Agent](https://github.com/MIC-DKFZ/nninteractive-agent)
+- **Reviewing one edit.** MedGemma 2 E4B sees a CT crop, the current outline and the candidate gap. It chooses whether to fill the enclosed gap or keep the existing outline. The service checks the parent mask and saves the result separately. [MedGemma](https://developers.google.com/health-ai-developer-foundations/medgemma)
+- **Finishing by hand.** Slicer Segment Editor’s Fill between slices turns the reviewer’s lobe contours into a 3D draft. The downloadable Slicer scene bundle (MRB) retains the CT and mask revisions for reopening. The proposed MONAI Label integration would add shared review history. [Slicer Segment Editor](https://slicer.readthedocs.io/en/latest/user_guide/modules/segmenteditor.html)
+
 # Illustrations
 
 ![Native Segment Editor in SlicerWeb. The reviewer can switch between the starting and edited liver masks and the separate manual lobe draft.](media/kidney-liver-slicer.jpg)
