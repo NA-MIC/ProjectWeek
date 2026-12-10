@@ -28,6 +28,14 @@ Save and recover two views of one LAD segment. Test whether the Doppler colour f
 
 The coronary prototype uses a single-phase CTA and archived flow simulation from the Vascular Model Repository. The porcine example follows ten acquired CT phases with linked anatomy, CT and synthetic ultrasound views. Its Doppler overlay uses a prescribed waveform. A paired clinical coronary Doppler acquisition would allow an assessment of realism.
 
+## Technologies used
+
+- **Probe and display.** The Python Coronary Doppler Echo module uses Qt for the probe sweep and cardiac phase controls. VTK keeps the 3D anatomy, CT section and synthetic ultrasound on the same physical probe plane.
+- **Coronary flow.** The LAD example reuses an archived rigid-wall SimVascular solution from the Vascular Model Repository. VTK samples the velocity field at the probe plane, and NumPy projects each velocity onto the local beam to determine the Doppler sign and magnitude. [Source case and flow solution](https://doi.org/10.25740/dh173bw0673)
+- **Rib shadow.** TotalSegmentator rib weights run through nnU-Net v2 to locate ribs on the coronary CTA. The acoustic model estimates attenuation along each beam passing through rib or air. [TotalSegmentator](https://github.com/wasserth/TotalSegmentator) · [nnU-Net](https://github.com/MIC-DKFZ/nnUNet)
+- **Valve motion and echo.** In the porcine recording, SimpleITK reads the image geometry, PyTorch fits the motion used to carry chamber surfaces through ten acquired phases, and VTK renders those surfaces. NumPy and SciPy sample the CT plane and synthesize grayscale echo from tissue boundaries, attenuation and speckle. A prescribed flow waveform supplies the valve’s Doppler colour.
+- **Separate coronary signal experiment.** A C++17 kernel with OpenMP simulates echoes from repeated ultrasound pulses. A lag-one autocorrelation estimate recovers their Doppler shift for comparison with the geometric beam projection. The porcine video uses the waveform approach described above.
+
 # Illustrations
 
 ![The porcine valve at an open phase. The CT plane and synthetic Doppler fan follow the virtual probe.](media/porcine-open.png)
