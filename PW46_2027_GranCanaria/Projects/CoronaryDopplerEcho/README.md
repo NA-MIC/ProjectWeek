@@ -14,6 +14,8 @@ key_investigators:
 
 How does a sonographer’s probe angle change the colour seen in a small coronary artery? This Slicer project pairs a virtual probe with the left anterior descending coronary artery (LAD). A second example at the aortic root makes the geometry easier to inspect. A reader can watch the valve open on acquired CT and see where the same probe plane intersects it.
 
+[Watch the four Slicer clips](#illustrations)
+
 ## Objective
 
 Save and recover two views of one LAD segment. Test whether the Doppler colour follows the velocity component along the beam, and use an acquired valve sequence to check that the probe and CT planes stay aligned through a heartbeat.
@@ -38,17 +40,39 @@ The coronary prototype uses a single-phase CTA and archived flow simulation from
 
 # Illustrations
 
-![The porcine valve at an open phase. The CT plane and synthetic Doppler fan follow the virtual probe.](media/porcine-open.png)
+## Follow the LAD along its length
 
-The porcine valve at an open phase. The CT plane and synthetic Doppler fan follow the virtual probe.
+Watch the pale green vessel outline on the acquired CTA at left. As the probe sweeps, a longer section of the left anterior descending artery enters the plane. The fan at right shows the simulated Doppler signal from that same plane.
 
-<video controls muted playsinline preload="metadata" aria-label="Sweep the probe across the porcine aortic root" style="max-width:100%;width:800px" src="media/valve-sweep.mp4"></video>
+<video controls muted playsinline preload="none" aria-label="Follow the LAD along its length" poster="media/lad-sweep.jpg" src="media/lad-sweep.mp4" style="max-width:100%;width:800px"></video>
 
-[Sweep the probe across the porcine aortic root (MP4)](media/valve-sweep.mp4). The short recording shows the porcine valve example in Slicer. Leaflet opening and closure come from the CT acquisition. Ultrasound appearance and Doppler colour are simulated.
+[Open video · 6 s](media/lad-sweep.mp4) · [Watch as a looping GIF](media/lad-sweep.gif)
 
-![A second Slicer scene follows the LAD on coronary CTA and shows the simulated colour along the virtual beam.](media/coronary-window.png)
+## Where does the colour at the coronary opening come from?
 
-A second Slicer scene follows the LAD on coronary CTA and shows the simulated colour along the virtual beam.
+The probe angle and gain stay fixed. Watch the colour near the opening as the simulation switches from coronary flow alone to combined coronary and aortic flow, then to aortic flow alone.
+
+<video controls muted playsinline preload="none" aria-label="Where does the colour at the coronary opening come from?" poster="media/colour-at-coronary-origin.jpg" src="media/colour-at-coronary-origin.mp4" style="max-width:100%;width:800px"></video>
+
+[Open video · 9 s](media/colour-at-coronary-origin.mp4)
+
+## Slide behind a rib and recover the left main view
+
+The flow phase stays fixed while the probe slides. Compare the clear view of the left main coronary artery with the shadow behind the fifth rib, then watch the signal recover on return.
+
+<video controls muted playsinline preload="none" aria-label="Slide behind a rib and recover the left main view" poster="media/left-main-rib-shadow.jpg" src="media/left-main-rib-shadow.mp4" style="max-width:100%;width:800px"></video>
+
+[Open video · 10 s](media/left-main-rib-shadow.mp4)
+
+## Sweep across the porcine aortic valve
+
+In this second dataset, leaflet opening and closure come from ten acquired CT phases. The linked ultrasound and Doppler colour are simulated.
+
+<video controls muted playsinline preload="none" aria-label="Sweep across the porcine aortic valve" poster="media/porcine-open.png" src="media/valve-sweep.mp4" style="max-width:100%;width:800px"></video>
+
+[Open video · 18 s](media/valve-sweep.mp4) · [Open the CT and Doppler still](media/porcine-open.png)
+
+![Slicer scene showing the LAD on coronary CTA and the colour along the virtual beam.](media/coronary-window.png)
 
 # Background and References
 
@@ -56,4 +80,4 @@ A second Slicer scene follows the LAD on coronary CTA and shows the simulated co
 - [Øyvind Nordbø et al., A Heart for Pigs, version 2](https://doi.org/10.25452/figshare.plus.30398977.v2)
 - [3D Slicer Sequences](https://slicer.readthedocs.io/en/latest/user_guide/modules/sequences.html)
 
-Porcine CT by Øyvind Nordbø et al., *A Heart for Pigs*, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The CT was reformatted, segmented and paired with simulated ultrasound. The coronary illustration adapts Vascular Model Repository data. [Source copyright notice](README-COPYRIGHT).
+Porcine CT by Øyvind Nordbø et al., *A Heart for Pigs*, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The CT was reformatted, segmented and paired with simulated ultrasound. The coronary CTA still and three coronary clips adapt Vascular Model Repository case 0066 and its archived flow simulation. [Source copyright notice](README-COPYRIGHT).
