@@ -97,6 +97,9 @@ List of registered participants so far (names will be added here after processin
 1. Davide Punzo, freelancer, France
 1. Bernardo Dominguez, NA, Italy
 1. Michael Bindschadler, Seattle Children's Hospital, USA
+1. Bill Wallace, Radical Imaging, Canada
+1. Edoardo De Rose, Karlsruhe Institute of Technology, Germany
+1. Domenico Riggio, Karlsruhe Institute of technology, Germany
 
 <!-- Participants list end -->
 
