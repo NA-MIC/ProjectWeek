@@ -96,6 +96,7 @@ List of registered participants so far (names will be added here after processin
 1. Rafael, Oslo University Hospital / NTNU, Norway
 1. Davide Punzo, freelancer, France
 1. Bernardo Dominguez, NA, Italy
+1. Michael Bindschadler, Seattle Children's Hospital, USA
 
 <!-- Participants list end -->
 
