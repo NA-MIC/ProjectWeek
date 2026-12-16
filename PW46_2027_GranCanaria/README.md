@@ -87,7 +87,6 @@ List of registered participants so far (names will be added here after processin
 1. Carl-Fredrik Westin, PhD, Brigham and Women's Hospital, Harvard Medical School, USA
 1. Benoit Verreman, ETS, Canada
 1. Javier Blazquez Sanchez, Universidad Carlos III de Madrid, España
-1. Cristian roberto flores santillan, Universidad de cordoba, España
 1. Ahmed BEN AKOUCHE, Institut des systèmes intelligents et robotique (ISIR) - Sorbonne Université, France
 1. Paolo Zaffino, Magna Graecia University of Catanzaro, Italy
 1. Tina Kapur, Brigham and Women's Hospital, Harvard Medical School, USA
