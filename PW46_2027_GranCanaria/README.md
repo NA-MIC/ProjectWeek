@@ -100,6 +100,8 @@ List of registered participants so far (names will be added here after processin
 1. Bill Wallace, Radical Imaging, Canada
 1. Edoardo De Rose, Karlsruhe Institute of Technology, Germany
 1. Domenico Riggio, Karlsruhe Institute of technology, Germany
+1. Deepa Krishnaswamy, Brigham and Women's Hospital, USA
+1. Attila Tanács, University of Szeged, Hungary
 
 <!-- Participants list end -->
 
