@@ -101,6 +101,7 @@ List of registered participants so far (names will be added here after processin
 1. Domenico Riggio, Karlsruhe Institute of technology, Germany
 1. Deepa Krishnaswamy, Brigham and Women's Hospital, USA
 1. Attila Tanács, University of Szeged, Hungary
+1. Francesca Spadea, Karlsruhe Institute of Technology, Germany
 
 <!-- Participants list end -->
 
