@@ -102,6 +102,7 @@ List of registered participants so far (names will be added here after processin
 1. Deepa Krishnaswamy, Brigham and Women's Hospital, USA
 1. Attila Tanács, University of Szeged, Hungary
 1. Francesca Spadea, Karlsruhe Institute of Technology, Germany
+1. Juan Ruiz-Alzola, University of Las Palmas de Gran Canaria, Spain
 
 <!-- Participants list end -->
 
