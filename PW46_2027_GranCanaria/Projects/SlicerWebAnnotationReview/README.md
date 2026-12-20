@@ -1,7 +1,7 @@
 ---
 layout: pw46-project
 permalink: /:path/
-project_title: Agentic annotation review in SlicerWeb
+project_title: Anatomy-aware AI-assisted segmentation and review in SlicerWeb
 category: Cloud / Web
 presenter_location: In-person
 key_investigators:
@@ -15,44 +15,64 @@ key_investigators:
 
 # Project Description
 
-A reviewer should be able to start with an AI-generated organ outline, correct it by hand and reopen the edit on the same CT. This project connects interactive segmentation and native Slicer editing in a browser. MONAI Label can supply shared cases, review history and a training handoff when a team needs them.
+**Where would a second look help?** A missing artery branch can be easy to overlook. A kidney mass raises a different question. Should the outline include it? A useful review tool has to respect both the patient’s anatomy and the task.
+
+We have two working prototypes in SlicerWeb. **Atlas V** lets us explore anatomy in 3D and as cross-sections. **Anatomy Review** lets a reviewer inspect an AI draft on a patient scan, compare possible edits and keep the original. Help us choose a case where seeing the expected anatomy alongside the patient might change a reviewer’s decision.
 
 ## Objective
 
-Take one CT from an agent draft to an accepted correction. Reopen both revisions on the source anatomy and let a second reviewer find the changed slice. Establish this workflow in SlicerWeb and identify the interfaces needed to repeat it in SlicerLive.
+Can we help a reviewer find a meaningful error faster while preserving the quality of the final segmentation? By the end of Project Week we aim to share one reproducible review task, a comparison with ordinary editing and a decision about what to build next.
 
 ## Approach and Plan
 
-1. Start a kidney or liver mask with nnInteractive. Let the reviewer choose whether to act on a MedGemma suggestion about a specific gap.
-2. Keep the original mask and create a separate revision for manual edits in Segment Editor. Record the parent revision, source geometry and changed voxels.
-3. Reopen the saved case independently. Check the edited voxels, their physical location and recovery of the original. Exercise the same handoff against a shared MONAI Label case.
+1. **Choose a difficult case together.** Bring a public example and a one-sentence rule for what to include. Possibilities include a renal mass, a cerebral artery branch in the ROAR aneurysm project or two touching bowel loops.
+2. **Change one thing at a time.** Start from the same draft. Compare manual review with a suggested correction. Then test whether a written instruction, an atlas view or a small error-detection model helps the reviewer find the right place. Allow the reviewer to make no change.
+3. **Measure the trade-off.** Record review time, missed errors and unnecessary edits. Have a second reviewer check the result. Match the measure to the task, such as boundary agreement for a mass or branch continuity for a vessel.
 
 ## Progress and Next Steps
 
-The browser recording shows an nnInteractive Agent kidney and liver draft, a bounded MedGemma liver-gap review and a separate manual right-lobe draft made with Fill between slices. A saved Slicer scene retains all four masks. The recording uses SlicerWeb. SlicerLive and a shared MONAI Label revision history are separate integration milestones.
+In a development pilot with 29 public CTs, we tested several ways to propose and review edits. On a ten-case subset, full nnInteractive edits improved kidney overlap in every case (mean Dice from 82.40% to 85.98%). Yet agreement on the boundary within 3 mm worsened in four. In a separate test, MedGemma 2 switched its choice in 24 of 34 comparisons when we swapped the positions of the two outlines.
+
+We have yet to establish whether Atlas V improves patient-specific segmentation or whether the workflow saves clinicians time. **Help shape the next experiment.** Clinicians can define an ambiguous boundary, developers can prototype a review cue, and researchers can help us test when to leave an outline alone.
 
 ## Technologies used
 
-- **Browser and workstation.** SlicerWeb runs the viewer in WebAssembly. Pyodide runs the Python review module in the browser and sends the CT, selected slice index, target and, for edits, the current mask to a local Python service. PyTorch, CUDA and Hugging Face Transformers run the vision-language models on the workstation. [SlicerWeb](https://github.com/Slicer/SlicerWeb) · [Pyodide](https://pyodide.org/)
-- **Finding the target.** Qwen3-VL-8B-Instruct has two jobs. It reads three axial CT slices for the initial description. When asked to draft an organ, it reads the selected slice and proposes a bounding box or indicates that it cannot locate the target. [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL)
-- **Creating the mask.** The service maps the box back to CT voxel coordinates. The nnInteractive Agent workspace passes it to the GPU segmentation model, previews the 3D result and commits a separate draft. [nnInteractive Agent](https://github.com/MIC-DKFZ/nninteractive-agent)
-- **Reviewing one edit.** MedGemma 2 E4B sees a CT crop, the current outline and the candidate gap. It chooses whether to fill the enclosed gap or keep the existing outline. The service checks the parent mask and saves the result separately. [MedGemma](https://developers.google.com/health-ai-developer-foundations/medgemma)
-- **Finishing by hand.** Slicer Segment Editor’s Fill between slices turns the reviewer’s lobe contours into a 3D draft. The downloadable Slicer scene bundle (MRB) retains the CT and mask revisions for reopening. The proposed MONAI Label integration would add shared review history. [Slicer Segment Editor](https://slicer.readthedocs.io/en/latest/user_guide/modules/segmenteditor.html)
+- **Atlas V.** We used Blender MCP to inspect source anatomy and Blender to build the editable model. CT data from 60 studies guided the shapes of 114 structures. The reference combines 3,078 surfaces in 26 layers, with binary label maps for 1,666 structures. Some layers are modeled estimates.
+- **Anatomy Review.** SlicerWeb displays the scan and runs the review interface. Local GPU services support whole-scan or targeted segmentation. We have tested Qwen3-VL for scan context, TotalSegmentator and MONAI Auto3DSeg for drafts, nnInteractive and its agent for interactive work, and MedGemma 2 for narrowly defined review questions. The reviewer can reject a change, accept a copy or continue in Segment Editor.
+- **Future integration.** We welcome collaborators interested in shared review history through MONAI Label and a second viewer through SlicerLive.
 
 # Illustrations
 
-![Native Segment Editor in SlicerWeb. The reviewer can switch between the starting and edited liver masks and the separate manual lobe draft.](media/kidney-liver-slicer.jpg)
+## 1. Explore Atlas V
 
-Native Segment Editor in SlicerWeb. The reviewer can switch between the starting and edited liver masks and the separate manual lobe draft.
+<video controls muted playsinline preload="metadata" aria-label="Atlas V in SlicerWeb, from the whole body to the heart and abdomen" style="max-width:100%;width:800px" poster="media/atlas-v.jpg" src="media/atlas-v.mp4"></video>
 
-<video controls muted playsinline preload="metadata" aria-label="Follow one scan from an agent draft to manual editing in SlicerWeb" style="max-width:100%;width:800px" src="media/kidney-liver-review.mp4"></video>
+[Watch the atlas tour (24 seconds)](media/atlas-v.mp4). Move through muscle, fascia and ribs to see how the heart, vessels and abdominal organs fit together.
 
-[Follow one scan from an agent draft to manual editing in SlicerWeb (MP4)](media/kidney-liver-review.mp4). The video starts with a clean abdominal CT. At about 18 seconds the liver gap is reviewed. At 27 seconds the reviewer starts a manual lobe segment.
+## 2. From a surface to a label map
+
+<video controls muted playsinline loop preload="metadata" aria-label="Isolate the third lumbar vertebra and inspect its label map in three planes" style="max-width:100%;width:800px" poster="media/atlas-vertebra.jpg" src="media/atlas-vertebra.mp4"></video>
+
+[Inspect L3 (10-second loop)](media/atlas-vertebra.mp4). The three outlines are slices through the atlas mask of the same vertebra. They show reference anatomy before any patient fitting.
+
+## 3. Review one correction
+
+<video controls muted playsinline preload="metadata" aria-label="Create a left kidney draft, compare the original and two proposed edits, then open a copy in Segment Editor" style="max-width:100%;width:800px" poster="media/anatomy-review.jpg" src="media/anatomy-review.mp4"></video>
+
+[Follow the reviewer (30 seconds)](media/anatomy-review.mp4). MONAI Auto3DSeg creates the first mask on a clean CT. nnInteractive suggests places to check. Pause at 25 seconds to compare the original, the full edit and the edit restricted to 15 mm around a point. Which would you keep?
+
+## 4. What exactly should the segmentation include?
+
+![The same prediction scored against kidney tissue alone and against tissue plus the mass. Full-volume Dice is 50.89% and 95.38% respectively.](media/renal-definition.jpg)
+
+[Inspect the comparison at full size](media/renal-definition.jpg). On this separate CT, the nnInteractive edit **reduced** 3D overlap from 62.45% to 50.89% for kidney tissue alone. It **increased** overlap from 75.25% to 95.38% when the mass counted. Both scores use the same prediction across both kidneys. The crop shows where the rules differ.
 
 # Background and References
 
-- [SlicerWeb](https://github.com/Slicer/SlicerWeb) and [SlicerLive](https://github.com/pieper/SlicerLive)
-- [nnInteractive Agent](https://github.com/MIC-DKFZ/nninteractive-agent), [MedGemma](https://developers.google.com/health-ai-developer-foundations/medgemma) and [MONAI Label](https://github.com/Project-MONAI/MONAILabel)
-- [Landman et al., Beyond the Cranial Vault abdominal CT challenge](https://www.synapse.org/Synapse:syn3193805/wiki/89480) and [Xu et al., CADS](https://doi.org/10.1038/s41467-026-78732-1)
+- [SlicerWeb](https://github.com/Slicer/SlicerWeb) · [Segment Editor](https://slicer.readthedocs.io/en/latest/user_guide/modules/segmenteditor.html) · [MONAI Label](https://github.com/Project-MONAI/MONAILabel) · [SlicerLive](https://github.com/pieper/SlicerLive)
+- [MONAI Auto3DSeg in Slicer](https://github.com/lassoan/SlicerMONAIAuto3DSeg) · [TotalSegmentator](https://github.com/wasserth/TotalSegmentator) · [nnInteractive](https://github.com/MIC-DKFZ/nnInteractive) · [nnInteractive Agent](https://github.com/MIC-DKFZ/nninteractive-agent) · [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) · [MedGemma](https://developers.google.com/health-ai-developer-foundations/medgemma)
+- Atlas V draws on [Blender](https://www.blender.org/), [Z-Anatomy](https://www.z-anatomy.com/), BodyParts3D from the Database Center for Life Science, [TotalSegmentator CT v3](https://doi.org/10.5281/zenodo.22688904), anatomical literature and the [NLM Visible Human Project](https://www.nlm.nih.gov/research/visible/visible_human.html). See [atlas adaptations and source credits](media/atlas-credits.txt).
+- The review film uses [Landman et al., BCV](https://www.synapse.org/Synapse:syn3193805/wiki/89480) CT 0006 via [Xu et al., CADS](https://doi.org/10.1038/s41467-026-78732-1) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The scan interpretation was cached. We enlarged the SlicerWeb controls, added captions and shortened processing waits.
+- The comparison uses a cropped and windowed [Akin et al., TCGA-KIRC](https://doi.org/10.7937/K9/TCIA.2016.V6PBVTDR) scan from TCIA under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), with overlays from [de Boer et al., RCC-AID](https://doi.org/10.59275/j.melba.2026-2dg2) via the [NCI Imaging Data Commons](https://doi.org/10.5281/zenodo.22284133) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). These results are based in part on data generated by [The Cancer Genome Atlas Research Network](https://www.cancer.gov/tcga).
 
-The illustrations adapt BCV abdominal CT 0006, distributed through CADS. Display windowing, organ overlays and the browser review sequence were added. [BCV data licence](https://creativecommons.org/licenses/by/4.0/).
+These research demonstrations use public data. The examples illustrate workflow decisions and do not establish clinical performance.
