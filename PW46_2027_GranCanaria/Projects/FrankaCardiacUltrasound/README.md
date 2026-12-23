@@ -57,6 +57,18 @@ Can we recover a cardiac view after moving the probe? Can a second 3D angle reve
 
 These research visualizations combine public datasets and simulated signals. We lack measured contact forces, gated cardiac images and flow measurements for validation on this scan.
 
+## What do I need for a new scan?
+
+**Project 3C pairs robotic ultrasound with left ventriculography.** Both can use one de-identified 3D CT in Hounsfield units. Include the chest surface, ribs, lungs, whole heart and aortic arch. For the catheter, continue through the abdomen to the right common iliac artery in the pelvis. MRI is optional and cannot replace CT here.
+
+1. **Prepare the case.** Export the CT as compressed NIfTI. Generate or convert five [CADS label maps (551–555)](https://github.com/murong-xu/CADS/blob/120d6789d5960a05c25e7fb58e41436364e25804/resources/info/labelmap.md) on the same grid and in the same format. Check the four chambers, heart muscle, ribs and arteries against the CT. A developer currently registers each case with the scripts.
+2. **The scripts automate both replays.** They estimate heartbeat and aortic flow, position the probe, deform the chest, generate ultrasound and plan a catheter path with synthetic X-rays.
+3. **Review in Slicer.** Check probe contact, visible chambers and the catheter path. Correct masks where the CT shows a clear boundary, then rerun. Flag uncertain anatomy.
+
+Across six selected CTs, **four simulated paths briefly left the artery labels**. We continued the paths across those gaps for display. All six valve crossings were estimated. One flow simulation needed a different aortic mesh.
+
+**Feedback for [MONAI Physio](https://github.com/Project-MONAI/monai-physio)** · Our integration is a work in progress. Could we flag missing labels, vessel gaps and mesh problems before solving, then highlight inferred connections in Slicer?
+
 ## Technologies used
 
 - **Heart and aortic flow** — Stephen Aylward proposed linking these steps. We adapted [Tutorial 13](https://github.com/Project-MONAI/monai-physio/blob/e9ac83f1edbec787b2f6f242f2feade7cbc45e33/tutorials/tutorial_13_combine_heart_and_lung_motion_chest_3d_ct.py) and [Tutorial 20](https://github.com/Project-MONAI/monai-physio/blob/e9ac83f1edbec787b2f6f242f2feade7cbc45e33/tutorials/tutorial_20_simulate_aorta_flow_3d_ns_chest_3d_ct.py) by Stephen and the [MONAI Physio team](https://github.com/Project-MONAI/monai-physio). [NVIDIA PhysicsNeMo](https://github.com/NVIDIA/physicsnemo) predicts heart motion. In the Franka film, the ventricular volume change drives [NVIDIA Warp](https://github.com/NVIDIA/warp) flow in a rigid thoracic aorta.
