@@ -15,9 +15,88 @@ key_investigators:
 
 # Project Description
 
-Where is the probe or catheter relative to the moving heart? We pair 3D anatomy with a simulated image from the probe or X-ray detector. Both experiments use the same CT-derived torso in 3D Slicer.
+**Can one CT support two cardiac simulations in 3D Slicer?** In Cardiac Rehearsal, a Franka robot scans the chest while a separate replay follows a catheter into the left ventricle. Both views use the same anatomy, heartbeat and simulated aortic flow.
 
-## Robotic cardiac ultrasound
+We tested **Stephen Aylward’s [MONAI Physio Slicer extension](https://github.com/Project-MONAI/monai-physio-slicer)** with his experimental [Aortic Flow module (PR #5)](https://github.com/Project-MONAI/monai-physio-slicer/pull/5). The clips below use one public CT, S1088. Select a loop to open the full-size PNG.
+
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px">
+  <a href="media/s1088-probe.png" style="flex:1 1 275px;min-width:0"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/previews/s1088-probe.png"><img src="media/s1088-probe.gif" alt="The Franka probe moves over the chest. The CT beam and synthetic echo follow its pose." width="49%" loading="lazy" style="display:block;width:100%;height:auto;border-radius:5px"></picture></a>
+  <a href="media/s1088-catheter.png" style="flex:1 1 275px;min-width:0"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/previews/s1088-catheter.png"><img src="media/s1088-catheter.gif" alt="The curved catheter tip reaches the left ventricle. Simulated contrast appears on fluoroscopy." width="49%" loading="lazy" style="display:block;width:100%;height:auto;border-radius:5px"></picture></a>
+</div>
+
+[Both views in Slicer · 8 s](media/s1088-slicer.mp4) · [Franka comparison · 16 s](media/s1088-probe.mp4) · [Catheter comparison · 22 s](media/s1088-catheter.mp4)
+
+## How much does the heart fit matter?
+
+Watch the red left ventricle. Its simulated volume changed by **30.7 mL** in our original S1088 workflow, **6.4 mL** with the extension’s automatic fit and **29.4 mL** when we supplied our original fit to the extension. The two extension runs differ only in how the heart model was fitted to the CT.
+
+<a href="media/s1088-fit.png" style="display:block;max-width:960px"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/previews/s1088-fit.png"><img src="media/s1088-fit.gif" alt="Left to right, original workflow, automatic fit and original fit with MONAI Physio Slicer. The middle ventricle contracts less." width="100%" loading="lazy" style="display:block;width:100%;height:auto;border-radius:5px"></picture></a>
+
+[Watch the three fits · 6 s](media/s1088-fit.mp4) · [Inspect the simulations](#illustrations) · [Scan requirements](#what-do-i-need-for-a-new-scan)
+
+## Objective
+
+Help a Slicer user decide whether to trust the geometry before running a procedure. Can we flag an unreliable heart fit or a gap in the artery while the user can still inspect and correct the masks?
+
+## Approach and Plan
+
+1. Compare the fitted heart with all four chamber boundaries. Flag missing labels and regions where the predicted motion folds tissue onto itself.
+2. Repeat a probe position at the same heartbeat phase and indentation. Compare the CT sector, chamber outlines and rib shadow.
+3. Inspect each bend in the catheter route from two angles alongside a fixed X-ray view. Ask specialists which apparent contacts are misleading.
+
+## Progress and Next Steps
+
+- **The fit changed the flow.** On the same aortic mesh, peak simulated speeds were **0.40, 0.07 and 0.42 m/s** in the order shown above. The three-way clip uses the same flow drawing method throughout. Volume change refers to the displayed cavity. The solver separately estimates inflow from a moving mask.
+- **The extension needed help.** On S1088 and the public chest CT example, the default [NV-Segment-CTMR](https://huggingface.co/nvidia/NV-Segment-CTMR) request missed the left ventricle. Explicit chamber requests recovered the labels. The public example also needed an adapted heart fit. On S1088 we kept the CADS anatomy and original aortic mesh for the matched comparison.
+- **What remains uncertain.** The inflow calculation reported local folding. All 600 flow steps converged in each matched run, but we lack measured flow and cine images for this case. We want to compare the predicted volume curve with a measured heartbeat before judging accuracy.
+
+## What do I need for a new scan?
+
+Our local **Cardiac Rehearsal** module takes one de-identified 3D CT in Hounsfield units. Include the chest surface, ribs, lungs, whole heart and arch. For the catheter, extend coverage through the abdomen to the right common iliac artery. MRI alone is unsupported.
+
+1. **Generate segmentations.** Select a CT in Slicer or open a NIfTI file. The module runs [CADS open models](https://github.com/murong-xu/CADS/releases/tag/cads-model-open_v1.0.0) for [label sets 551–555](https://github.com/murong-xu/CADS/blob/120d6789d5960a05c25e7fb58e41436364e25804/resources/info/labelmap.md).
+2. **Review anatomy.** Check the chambers, muscle, ribs, arterial gaps and estimated valve crossing against the CT. Correct visible errors in Segment Editor and recheck the route.
+3. **Run both simulations.** Confirm the estimated path, generate the replays, then play, scrub or rotate the views. The extension comparison uses a separate research setup with precomputed results.
+
+In an earlier six-scan test, **four catheter paths briefly left the artery labels**. We bridged those gaps for display and estimated all six valve crossings. S1088 is a separate case. Its route still includes a modelled connection of about 5 mm into the ventricle.
+
+## Technologies used
+
+- **Heartbeat and flow.** We adapted [Tutorial 13](https://github.com/Project-MONAI/monai-physio/blob/2026.12.0/tutorials/tutorial_13_combine_heart_and_lung_motion_chest_3d_ct.py) and [Tutorial 20](https://github.com/Project-MONAI/monai-physio/blob/2026.12.0/tutorials/tutorial_20_simulate_aorta_flow_3d_ns_chest_3d_ct.py) by Stephen Aylward and the [MONAI Physio team](https://github.com/Project-MONAI/monai-physio). Both S1088 workflows use [PhysicsNeMo](https://github.com/NVIDIA/physicsnemo) for motion and [Warp](https://github.com/NVIDIA/warp) for 3D flow in a rigid aorta. We assumed 60 beats/min and 120/80 mmHg.
+- **Probe and tissue.** SciPy solves the robot poses. [Newton](https://github.com/newton-physics/newton) precomputes chest deformation. PyTorch resamples the CT and [RaySim](https://github.com/isaac-for-healthcare/i4h-sensor-simulation/tree/main/ultrasound-simulator) generates the synthetic echo.
+- **Catheter and X-ray.** [FluoroSim](https://github.com/isaac-for-healthcare/i4h-sensor-simulation/tree/945948d79b54919ee1d5218f89362cbd501547a9/fluoro-simulator) projects the moving CT. We add the catheter and contrast in the same projection. The S1088 route is prescribed. The earlier lab film uses Blender and a separate wall model.
+- **Playback.** [3D Slicer](https://www.slicer.org/) and [VTK](https://vtk.org/) synchronize the views. We ran the extension’s workers outside Slicer and loaded the sequences in Slicer 5.12.4 on Linux. Neither device feeds forces back into the flow. These are unvalidated research simulations.
+
+# Illustrations
+
+## One CT in two views
+
+<video controls muted playsinline preload="none" aria-label="the paired Slicer playback" poster="media/previews/s1088-slicer.png" src="media/s1088-slicer.mp4" style="max-width:100%;width:960px"></video>
+
+[Watch the paired Slicer playback · 8 s](media/s1088-slicer.mp4) · [Full-size PNG](media/s1088-slicer.png)
+
+## Comparing the workflows
+
+**Left** shows the original S1088 simulation. **Right** uses the extension with our original anatomy fit. The cameras and device paths match. The extension retraces flow lines each frame, so line length alone cannot tell you how fast the blood moves.
+
+<video controls muted playsinline preload="none" aria-label="the Franka ultrasound comparison" poster="media/previews/s1088-probe-pair.jpg" src="media/s1088-probe.mp4" style="max-width:100%;width:960px"></video>
+
+[Watch the Franka ultrasound comparison · 16 s](media/s1088-probe.mp4) · [Full-size PNG](media/s1088-probe.png)
+
+<video controls muted playsinline preload="none" aria-label="the catheter comparison" poster="media/previews/s1088-catheter-pair.jpg" src="media/s1088-catheter.mp4" style="max-width:100%;width:960px"></video>
+
+[Watch the catheter comparison · 22 s](media/s1088-catheter.mp4) · [Full-size PNG](media/s1088-catheter.png)
+
+<video controls muted playsinline preload="none" aria-label="the heart fit comparison" poster="media/previews/s1088-fit.png" src="media/s1088-fit.mp4" style="max-width:100%;width:960px"></video>
+
+[Watch the heart fit comparison · 6 s](media/s1088-fit.mp4) · [Full-size PNG](media/s1088-fit.png)
+
+## Earlier demonstrations
+
+<details markdown="1">
+<summary>Probe motion, coronary contrast and valve deployment</summary>
+
+### Robotic cardiac ultrasound
 
 Warmer colours along the aortic arch show faster simulated blood flow over one heartbeat. As the Franka probe turns, follow the gold beam and compare the CT slice with the synthetic ultrasound.
 
@@ -28,7 +107,7 @@ Warmer colours along the aortic arch show faster simulated blood flow over one h
 
 [Watch the full Franka scan · 44 s](media/franka-physio-44s.mp4) · [Compare the flow models](media/heart-and-flow-comparison.mp4) · [Open PNGs](#ultrasound-and-flow)
 
-## Catheter navigation
+### Catheter navigation
 
 Compare the simulated contrast in the coronary arteries with its X-ray projection. In the second loop, the valve frame expands as the balloon inflates.
 
@@ -39,46 +118,9 @@ Compare the simulated contrast in the coronary arteries with its X-ray projectio
 
 [Watch the six studies · V11 · 60 s](media/catheter-v11.mp4) · [Open PNGs](#catheter-studies)
 
-## Objective
+</details>
 
-Can we recover a cardiac view after moving the probe? Can a second 3D angle reveal where a catheter touches the wall when structures overlap on fluoroscopy?
-
-## Approach and Plan
-
-1. Match heart phase and indentation at two probe positions. Return to the first and compare the skin edge, visible chambers and rib shadow.
-2. Pause the catheter at the same instant from two viewpoints. Keep the X-ray fixed and check the apparent contact against the modeled wall displacement.
-3. Ask imaging and intervention specialists to flag misleading views and identify which measurements need independent validation.
-
-## Progress and Next Steps
-
-- **Ultrasound** — The probe face stayed within 1.3 mm of the CT skin edge along the beam in 275 contact frames. This checks geometric alignment. The next test is repeatability at a second location.
-- **Flow** — Including the outer heart wall during fitting increased the simulated left ventricular volume change from 8.6 to 40.0 mL per beat. Peak aortic speed rose from 0.19 to 0.53 m/s under the same assumptions of 60 beats/min and 120/80 mmHg.
-- **Catheter** — Six replays pair a 3D device path with synthetic fluoroscopy. Steering is prescribed and local wall motion is modeled. Small gaps in the arterial route were bridged for continuity. The next check is whether apparent contact agrees with the 3D geometry at each bend.
-
-These research visualizations combine public datasets and simulated signals. We lack measured contact forces, gated cardiac images and flow measurements for validation on this scan.
-
-## What do I need for a new scan?
-
-**Project 3C pairs robotic ultrasound with left ventriculography.** Both can use one de-identified 3D CT in Hounsfield units. Include the chest surface, ribs, lungs, whole heart and aortic arch. For the catheter, continue through the abdomen to the right common iliac artery in the pelvis. MRI is optional and cannot replace CT here.
-
-1. **Prepare the case.** Export the CT as compressed NIfTI. Generate or convert five [CADS label maps (551–555)](https://github.com/murong-xu/CADS/blob/120d6789d5960a05c25e7fb58e41436364e25804/resources/info/labelmap.md) on the same grid and in the same format. Check the four chambers, heart muscle, ribs and arteries against the CT. A developer currently registers each case with the scripts.
-2. **The scripts automate both replays.** They estimate heartbeat and aortic flow, position the probe, deform the chest, generate ultrasound and plan a catheter path with synthetic X-rays.
-3. **Review in Slicer.** Check probe contact, visible chambers and the catheter path. Correct masks where the CT shows a clear boundary, then rerun. Flag uncertain anatomy.
-
-Across six selected CTs, **four simulated paths briefly left the artery labels**. We continued the paths across those gaps for display. All six valve crossings were estimated. One flow simulation needed a different aortic mesh.
-
-**Feedback for [MONAI Physio](https://github.com/Project-MONAI/monai-physio)** · Our integration is a work in progress. Could we flag missing labels, vessel gaps and mesh problems before solving, then highlight inferred connections in Slicer?
-
-## Technologies used
-
-- **Heart and aortic flow** — Stephen Aylward proposed linking these steps. We adapted [Tutorial 13](https://github.com/Project-MONAI/monai-physio/blob/e9ac83f1edbec787b2f6f242f2feade7cbc45e33/tutorials/tutorial_13_combine_heart_and_lung_motion_chest_3d_ct.py) and [Tutorial 20](https://github.com/Project-MONAI/monai-physio/blob/e9ac83f1edbec787b2f6f242f2feade7cbc45e33/tutorials/tutorial_20_simulate_aorta_flow_3d_ns_chest_3d_ct.py) by Stephen and the [MONAI Physio team](https://github.com/Project-MONAI/monai-physio). [NVIDIA PhysicsNeMo](https://github.com/NVIDIA/physicsnemo) predicts heart motion. In the Franka film, the ventricular volume change drives [NVIDIA Warp](https://github.com/NVIDIA/warp) flow in a rigid thoracic aorta.
-- **Probe and tissue** — SciPy solves the Franka poses. [Newton](https://github.com/newton-physics/newton) precomputes chest displacement with its Vertex Block Descent solver. PyTorch moves the CT and acoustic surfaces together. [RaySim](https://github.com/isaac-for-healthcare/i4h-sensor-simulation/tree/main/ultrasound-simulator) generates the ultrasound.
-- **Catheter and X-ray** — Blender renders the lab. [NVIDIA FluoroSim](https://github.com/isaac-for-healthcare/i4h-sensor-simulation/tree/main/fluoro-simulator) projects the moving CT. We project devices and contrast separately using the same geometry. Catheter contact uses a separate bending and wall model.
-- **Playback** — [3D Slicer](https://www.slicer.org/) and VTK synchronize precomputed motion, anatomy and imaging. Probe pressure and catheter contact do not feed back into the flow calculation.
-
-# Illustrations
-
-Select any still to open its full-resolution PNG (1920 × 1080).
+In the earlier CT-ORG 108 Franka experiment, the probe face stayed within 1.3 mm of the CT skin edge along the beam over 275 contact frames. Including the outer heart wall during fitting increased the simulated ventricular volume change from 8.6 to 40.0 mL. This was a different case and experiment from S1088.
 
 ## Ultrasound and flow
 
@@ -178,13 +220,16 @@ At constant contact depth, an 18 mm slide brings a rib into the beam. Watch the 
 
 # Background and References
 
+- **New comparison.** We adapted the CT of case S1088 from [Wasserthal et al., TotalSegmentator](https://doi.org/10.1148/ryai.230024), [CT dataset](https://doi.org/10.5281/zenodo.10047292), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), accessed through [CADS collection 0037](https://huggingface.co/datasets/mrmrx/CADS-dataset/tree/main/0037_totalsegmentator). We generated new masks, motion, flow and synthetic images.
+- **Extension.** Stephen Aylward and contributors, [MONAI Physio for 3D Slicer](https://github.com/Project-MONAI/monai-physio-slicer), [tested revision e89a6a7](https://github.com/Project-MONAI/monai-physio-slicer/tree/e89a6a71791dfbde94155efdc4d1aeae833c13b8) and [MONAI Physio 2026.12.0](https://github.com/Project-MONAI/monai-physio/releases/tag/2026.12.0).
+
 - [CT-ORG (Rister, Shivakumar, Nobashi and Rubin, TCIA, 2019)](https://doi.org/10.7937/tcia.2019.tt7f4v7o)
 - [Xu et al., CADS anatomy and segmentation](https://doi.org/10.1038/s41467-026-78732-1)
 - [svMultiPhysics](https://github.com/SimVascular/svMultiPhysics) for the earlier aortic flow comparison
 - [MONAI Physio donor motion data](https://github.com/Project-MONAI/monai-physio/tree/main/data) and [TCIA 4D-Lung](https://doi.org/10.7937/K9/TCIA.2016.ELN8YGLE)
 - [Malin et al., library of 4D beating heart models](https://doi.org/10.1002/mp.17945)
-- [Franka Emika Panda model](https://github.com/frankaemika/franka_ros)
+- [Franka Emika Panda model](https://github.com/frankarobotics/franka_ros)
 
-The renderings adapt CADS CT-ORG 108 ([CT-ORG licence](https://creativecommons.org/licenses/by/3.0/)). The Duke Heart 4D labelmaps are credited to W. Paul Segars, Center for Virtual Imaging Trials, Duke University. Respiratory motion statistics derive from Hugo et al., TCIA 4D-Lung. This is a research demonstration.
+The earlier renderings adapt CADS CT-ORG 108 ([CT-ORG licence](https://creativecommons.org/licenses/by/3.0/)). The Duke Heart 4D labelmaps are credited to W. Paul Segars, Center for Virtual Imaging Trials, Duke University. Respiratory motion statistics derive from Hugo et al., TCIA 4D-Lung. This is a research demonstration.
 
 Coronary views adapt [Vascular Model Repository case 0066](https://doi.org/10.25740/dh173bw0673) with [ACDC](https://www.creatis.insa-lyon.fr/Challenge/acdc/) cine motion and simulated distal extensions. See [Wilson, Ortiz and Johnson](https://doi.org/10.1115/1.4025983) and the [data notice](media/README-COPYRIGHT).
