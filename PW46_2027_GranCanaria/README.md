@@ -103,6 +103,18 @@ List of registered participants so far (names will be added here after processin
 1. Attila Tanács, University of Szeged, Hungary
 1. Francesca Spadea, Karlsruhe Institute of Technology, Germany
 1. Juan Ruiz-Alzola, University of Las Palmas de Gran Canaria, Spain
+1. Jaeyoung Cho	University, Hospital Bonn, Germany
+1. Klaus Maier-Hein	German, Cancer Research Center (DKFZ), Germany
+1. Ebrahim Ebrahim, Kitware, Inc., United States
+1. Lorena Romeo, Magna Graecia University of Catanzaro, Italy
+1. Matt McCormick, Fideus Labs, USA
+1. Andras Lasso, P3CHD / Queen's University, Canada
+1. Rachel Hisey, P3CHD, Canada
+1. Mark Arndt, KIT, Germany 
+1. Anton Deguet, Johns Hopkins University, United States
+1. Laura Connolly, John’s Hopkins University, United States 
+1. Sam Horvath, Kitware, USA
+1. Senya Pecican, Lucian Blaga University of Sibiu, Romania
 
 <!-- Participants list end -->
 
