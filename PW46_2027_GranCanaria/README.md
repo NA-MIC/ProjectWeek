@@ -103,7 +103,7 @@ List of registered participants so far (names will be added here after processin
 1. Attila Tanács, University of Szeged, Hungary
 1. Francesca Spadea, Karlsruhe Institute of Technology, Germany
 1. Juan Ruiz-Alzola, University of Las Palmas de Gran Canaria, Spain
-1. Jaeyoung Cho	University, Hospital Bonn, Germany
+1. Jaeyoung Cho, University Hospital Bonn, Germany
 1. Klaus Maier-Hein	German, Cancer Research Center (DKFZ), Germany
 1. Ebrahim Ebrahim, Kitware, Inc., United States
 1. Lorena Romeo, Magna Graecia University of Catanzaro, Italy
