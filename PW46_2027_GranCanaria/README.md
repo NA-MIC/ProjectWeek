@@ -115,6 +115,9 @@ List of registered participants so far (names will be added here after processin
 1. Laura Connolly, John’s Hopkins University, United States 
 1. Sam Horvath, Kitware, USA
 1. Senya Pecican, Lucian Blaga University of Sibiu, Romania
+1. Levente Lassó, Linnaeus University, Sweden
+1. Aldo Giuliani, Magna Graecia University of Catanzaro, Italy
+1. Gabriella d'Albenzio, Queen's University, Canada
 
 <!-- Participants list end -->
 
