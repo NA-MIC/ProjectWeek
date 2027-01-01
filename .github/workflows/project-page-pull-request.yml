@@ -32,7 +32,7 @@ jobs:
         echo "title=$title" >> $GITHUB_OUTPUT
 
     - name: Find project issue comment
-      uses: peter-evans/find-comment@v4.0.0
+      uses: peter-evans/find-comment@v4.0.1
       id: fc
       with:
         issue-number: ${{ github.event.issue.number }}
