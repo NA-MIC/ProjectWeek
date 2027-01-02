@@ -17,6 +17,8 @@ key_investigators:
 
 When a coronary artery fades on ultrasound, which way should you move the probe to find it again? In this educational prototype, the target is the **left coronary origin**, the opening where the artery leaves the aorta. In 3D Slicer, a virtual probe, a matching CT angiography (CTA) slice and a synthetic colour Doppler image let a learner see how each probe movement changes the view.
 
+![Animated Slicer sweep showing the left anterior descending coronary artery on CTA beside the simulated colour Doppler.](media/lad-sweep.gif)
+
 [Watch the probe sweep on two CTs (24 s)](#tilt-the-probe-or-slide-across-bone). The heart stays still so you can follow what the probe does.
 
 [Watch the aortic valve open and close (18 s)](#sweep-across-the-porcine-aortic-valve). The leaflet motion comes from a porcine CT sequence. The Doppler colour is simulated.
@@ -43,6 +45,10 @@ The coronary openings are model landmarks. In case 0073 the opening is estimated
 
 During Project Week we plan to agree with an echo reviewer on the landmarks that identify a recovered view. Try an echo-only sweep, record the chosen probe pose, then reveal the matching CTA to check whether the opening and proximal artery are in-plane. A paired clinical Doppler acquisition would support a separate comparison of image appearance and velocity.
 
+The separate valve example pairs acquired porcine CT with simulated colour Doppler.
+
+![Open porcine aortic valve on acquired CT alongside the simulated colour Doppler view.](media/porcine-open.png)
+
 ## Technologies used
 
 - **Anatomy and probe.** 3D Slicer, Qt and VTK link the probe, CT plane and 3D landmarks. TotalSegmentator and nnU-Net supply the chest bone masks used for attenuation. [TotalSegmentator](https://github.com/wasserth/TotalSegmentator) · [nnU-Net](https://github.com/MIC-DKFZ/nnUNet)
@@ -63,9 +69,11 @@ Start with the mint vessel outline on the lower-left CTA. During the tilt it lea
 
 Watch the pale green vessel outline on the acquired CTA at left. As the probe sweeps, a longer section of the left anterior descending artery enters the plane. The fan at right shows the simulated Doppler signal from that same plane.
 
+![Slicer scene showing the LAD on coronary CTA and the colour along the virtual beam.](media/coronary-window.png)
+
 <video controls muted playsinline preload="none" aria-label="Follow the LAD along its length" poster="media/lad-sweep.jpg" src="media/lad-sweep.mp4" style="max-width:100%;width:800px"></video>
 
-[Open video · 6 s](media/lad-sweep.mp4) · [Watch as a looping GIF](media/lad-sweep.gif)
+[Open video · 6 s](media/lad-sweep.mp4)
 
 ## Where does the colour at the coronary opening come from?
 
@@ -89,9 +97,7 @@ Watch the leaflets open and close through ten acquired porcine CT phases. The lo
 
 <video controls muted playsinline preload="none" aria-label="Sweep across the porcine aortic valve" poster="media/porcine-open.png" src="media/valve-sweep.mp4" style="max-width:100%;width:800px"></video>
 
-[Open video · 18 s](media/valve-sweep.mp4) · [Open the CT and Doppler still](media/porcine-open.png)
-
-![Slicer scene showing the LAD on coronary CTA and the colour along the virtual beam.](media/coronary-window.png)
+[Open video · 18 s](media/valve-sweep.mp4)
 
 # Background and References
 
