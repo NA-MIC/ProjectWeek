@@ -8,37 +8,56 @@ key_investigators:
   - name: Andres Diaz-Pinto
     affiliation: NVIDIA
     country: UK
+  - name: Jin Zheng
+    affiliation: Imperial College London
+    country: UK
 ---
 
 # Project Description
 
-How does a sonographer’s probe angle change the colour seen in a small coronary artery? This Slicer project pairs a virtual probe with the left anterior descending coronary artery (LAD). A second example at the aortic root makes the geometry easier to inspect. A reader can watch the valve open on acquired CT and see where the same probe plane intersects it.
+When a coronary artery fades on ultrasound, which way should you move the probe to find it again? In this educational prototype, the target is the **left coronary origin**, the opening where the artery leaves the aorta. In 3D Slicer, a virtual probe, a matching CT angiography (CTA) slice and a synthetic colour Doppler image let a learner see how each probe movement changes the view.
 
-[Watch the four Slicer clips](#illustrations)
+[Watch the probe sweep on two CTs (24 s)](#tilt-the-probe-or-slide-across-bone). The heart stays still so you can follow what the probe does.
+
+[Watch the aortic valve open and close (18 s)](#sweep-across-the-porcine-aortic-valve). The leaflet motion comes from a porcine CT sequence. The Doppler colour is simulated.
 
 ## Objective
 
-Save and recover two views of one LAD segment. Test whether the Doppler colour follows the velocity component along the beam, and use an acquired valve sequence to check that the probe and CT planes stay aligned through a heartbeat.
+Practise finding and recovering the coronary opening on different patients’ anatomy. The proposed learning task is to recognise the opening on synthetic echo, lose the view, then recover it and check the probe plane against the source CTA.
 
 ## Approach and Plan
 
-1. Mark a short LAD segment on the coronary CTA. Save one pose aligned with the vessel and one across it, keeping the sampled segment fixed.
-2. Project simulated velocities along the beam. Compare the direction and magnitude with the expected projection and then restore the first pose.
-3. On the porcine cardiac CT, sweep away from an open leaflet and return. Have a second reviewer recover its cross-section and identify closure on the source CT.
+1. In **Coronary origins across patients**, start at the saved open window. Find the gold marker in 3D and the mint vessel outline on the matching CTA. The lower-right pane shows the simulated echo from that plane.
+2. Select **Tilt at fixed contact**. Keep the probe on the same skin point and tilt until the opening leaves the CT plane. Reverse the tilt to recover the artery. **Restore open window** lets you check your result against the starting view.
+3. Restore the window and slide across the chest while keeping the beam aimed at the opening. Watch the CTA and echo together. The opening stays on the CT slice as chest bone attenuates the ultrasound signal. Repeat on the second scan to see which part of its chest wall the beam crosses.
 
 ## Progress and Next Steps
 
-The coronary prototype uses a single-phase CTA and archived flow simulation from the Vascular Model Repository. The porcine example follows ten acquired CT phases with linked anatomy, CT and synthetic ultrasound views. Its Doppler overlay uses a prescribed waveform. A paired clinical coronary Doppler acquisition would allow an assessment of realism.
+Both coronary sweeps use one acquired CT phase per patient and the same illustrative vessel speed of 30 cm/s. Holding anatomy and flow fixed isolates the effect of moving the probe. The heart stays still in this comparison.
+
+- **VMR 0066.** A 10° tilt put the opening 26.4 mm outside the imaging plane and its colour disappeared. A 13.7 mm slide kept the opening in-plane, crossed 4.5 mm of segmented rib and reduced modeled central-beam transmission from 100% to 21%.
+- **VMR 0073.** The same tilt put the opening 15.9 mm outside the plane. A 5.2 mm slide kept it in-plane and reduced modeled transmission from 98% to 12% through 8.0 mm of sternum. The scan captures only part of the chest wall. The tested path crossed the breastbone.
+- **Reproducibility.** Restoring each starting pose recovered both displayed images pixel for pixel. More than 44,000 independent samples from the two source CTs agreed with the displayed CT slices to within 1.1 Hounsfield units.
+
+The coronary openings are model landmarks. In case 0073 the opening is estimated where the archived vessel path exits the modeled aortic wall. Transmission and Doppler colour are simulated. Their agreement with clinical echo and the exercise’s value for learners remain untested.
+
+During Project Week we plan to agree with an echo reviewer on the landmarks that identify a recovered view. Try an echo-only sweep, record the chosen probe pose, then reveal the matching CTA to check whether the opening and proximal artery are in-plane. A paired clinical Doppler acquisition would support a separate comparison of image appearance and velocity.
 
 ## Technologies used
 
-- **Probe and display.** The Python Coronary Doppler Echo module uses Qt for the probe sweep and cardiac phase controls. VTK keeps the 3D anatomy, CT section and synthetic ultrasound on the same physical probe plane.
-- **Coronary flow.** The LAD example reuses an archived rigid-wall SimVascular solution from the Vascular Model Repository. VTK samples the velocity field at the probe plane, and NumPy projects each velocity onto the local beam to determine the Doppler sign and magnitude. [Source case and flow solution](https://doi.org/10.25740/dh173bw0673)
-- **Rib shadow.** TotalSegmentator rib weights run through nnU-Net v2 to locate ribs on the coronary CTA. The acoustic model estimates attenuation along each beam passing through rib or air. [TotalSegmentator](https://github.com/wasserth/TotalSegmentator) · [nnU-Net](https://github.com/MIC-DKFZ/nnUNet)
-- **Valve motion and echo.** In the porcine recording, SimpleITK reads the image geometry, PyTorch fits the motion used to carry chamber surfaces through ten acquired phases, and VTK renders those surfaces. NumPy and SciPy sample the CT plane and synthesize grayscale echo from tissue boundaries, attenuation and speckle. A prescribed flow waveform supplies the valve’s Doppler colour.
-- **Separate coronary signal experiment.** A C++17 kernel with OpenMP simulates echoes from repeated ultrasound pulses. A lag-one autocorrelation estimate recovers their Doppler shift for comparison with the geometric beam projection. The porcine video uses the waveform approach described above.
+- **Anatomy and probe.** 3D Slicer, Qt and VTK link the probe, CT plane and 3D landmarks. TotalSegmentator and nnU-Net supply the chest bone masks used for attenuation. [TotalSegmentator](https://github.com/wasserth/TotalSegmentator) · [nnU-Net](https://github.com/MIC-DKFZ/nnUNet)
+- **Echo and flow.** NumPy and SciPy generate the synthetic echo. The two-patient comparison projects an illustrative velocity along the ultrasound beam. The three case 0066 clips below use an archived rigid-wall SimVascular flow solution sampled with VTK. A separate C++/OpenMP experiment estimates Doppler shift from repeated pulses. [Case 0066 and flow solution](https://doi.org/10.25740/dh173bw0673)
+- **Valve motion.** The porcine clip uses SimpleITK for CT geometry, PyTorch for tracking chamber surfaces across ten acquired phases and VTK for display. A prescribed waveform supplies the Doppler colour.
 
 # Illustrations
+
+## Tilt the probe or slide across bone
+
+Start with the mint vessel outline on the lower-left CTA. During the tilt it leaves the slice. During the slide it stays visible while the lower-right echo darkens. The Slicer controls show which movement and patient you are watching.
+
+<video controls muted playsinline preload="none" aria-label="Probe tilt and chest bone shadow on two coronary CTs" poster="media/coronary-origins.jpg" src="media/coronary-origins.mp4" style="max-width:100%;width:800px"></video>
+
+[Open video · 24 s](media/coronary-origins.mp4)
 
 ## Follow the LAD along its length
 
@@ -66,7 +85,7 @@ The flow phase stays fixed while the probe slides. Compare the clear view of the
 
 ## Sweep across the porcine aortic valve
 
-In this second dataset, leaflet opening and closure come from ten acquired CT phases. The linked ultrasound and Doppler colour are simulated.
+Watch the leaflets open and close through ten acquired porcine CT phases. The lower panes pair the CT slice with synthetic echo and simulated colour Doppler. This clip shows the motion of the scanned valve.
 
 <video controls muted playsinline preload="none" aria-label="Sweep across the porcine aortic valve" poster="media/porcine-open.png" src="media/valve-sweep.mp4" style="max-width:100%;width:800px"></video>
 
@@ -77,7 +96,8 @@ In this second dataset, leaflet opening and closure come from ten acquired CT ph
 # Background and References
 
 - [Stanford Vascular Model Repository, coronary case and simulated flow](https://doi.org/10.25740/dh173bw0673)
+- [Stanford Vascular Model Repository, coronary case 0073](https://doi.org/10.25740/bh903zh5040)
 - [Øyvind Nordbø et al., A Heart for Pigs, version 2](https://doi.org/10.25452/figshare.plus.30398977.v2)
 - [3D Slicer Sequences](https://slicer.readthedocs.io/en/latest/user_guide/modules/sequences.html)
 
-Porcine CT by Øyvind Nordbø et al., *A Heart for Pigs*, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The CT was reformatted, segmented and paired with simulated ultrasound. The coronary CTA still and three coronary clips adapt Vascular Model Repository case 0066 and its archived flow simulation. [Source copyright notice](README-COPYRIGHT).
+Porcine CT by Øyvind Nordbø et al., *A Heart for Pigs*, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The CT was reformatted, segmented and paired with simulated ultrasound. The two-patient recording and its still use Vascular Model Repository cases 0066 and 0073. The other coronary still and three clips use case 0066 and its archived flow simulation. The VMR acknowledges support from the US National Library of Medicine and the National Heart, Lung, and Blood Institute. [Source copyright notice](README-COPYRIGHT).
