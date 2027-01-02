@@ -15,31 +15,27 @@ key_investigators:
 
 # Project Description
 
-**Which vessel would you reconnect, and which would you leave alone?** On a chest CT, a small gap might interrupt a real vein. Joining it to the nearest bright structure could create a false connection to an artery. We want to learn when a suggestion makes this decision easier for a reviewer.
-
-In **Anatomy Review**, a reviewer can inspect a segmentation in SlicerWeb, try a change on a copy and keep the original. **Atlas V** provides a whole-body reference. In a separate vascular experiment (Atlas XXXVIII), we trained small models to compare possible routes using the scan and branching patterns learned from other patients. A four-pane SlicerWeb view shows the scan, volume rendering, original segmentation and proposed edit together.
+**If you could check only three places in a vessel segmentation, where would you look first?** We are building two tools in SlicerWeb. The **anatomical atlas** lets you explore how structures and branches fit together. The **Anatomy Review workspace** lets you inspect a draft, try a correction and keep the original. We are testing whether patterns learned from other patients can help reviewers find missing vessels.
 
 ## Objective
 
-Can a reviewer find and correct more clinically meaningful errors in the same amount of time? We aim to leave Project Week with one reproducible review task, a comparison with ordinary editing and a decision about which suggestions to keep.
+Find more genuine errors in the same review time without introducing new false connections. Bring a hard case, a segmentation method or an annotation rule. Help us choose what the reviewer should see first.
 
 ## Approach and Plan
 
-1. **Inspect a difficult case.** Choose a public scan, trace a vessel from its parent to its tip and mark a gap, a false join or an uncertain fragment. Bring a different task if you have a clear rule for what belongs in the segmentation.
-2. **Compare decisions.** Review matched cases with and without suggestions. Rotate the two vessel views together, inspect the source slices and choose to reconnect, reject or defer. A second reviewer will check the edits independently.
-3. **Measure the trade-off.** Record review time, restored paths, new false connections and missed errors. Test whether anatomical guidance changes the decision when the candidate routes stay the same.
+1. **Choose a review task.** Trace a vessel from its parent to its tip. Mark a missing branch, a false join or a disconnected fragment. Define when the image is too ambiguous to decide.
+2. **Compare two workflows.** Review matched cases in a balanced order, with and without suggestions. Use the source slices to accept, reject or defer each proposed edit. Have a second reviewer check the changes independently.
+3. **Measure the difference.** Count confirmed errors found in the first three checks, paths restored from fork to tip, new false connections and minutes spent. Compare the same detector with and without atlas information.
 
 ## Progress and Next Steps
 
-**Lung CT.** In a repeated benchmark on 143 held-out scans, we allowed three suggestions per scan. A warning flags a possible connection between vessels that should stay separate. The earlier ranking (Atlas XXXVII) restored 10 of 243 missing branches from fork to tip and triggered 13 possible shortcut warnings. The new ranking restored 6 and triggered 6 warnings. With the same training locations, teaching anatomy increased recoveries from 4 to 6. Consulting the atlas again at review still yielded 6. These small differences do not establish an atlas benefit.
+**Where should we look?** In Atlas XXXIX we trained separate lung and brain detectors. The visual atlas is for exploration. The detector uses a separate statistical atlas built from donor branches. It compares local direction, position and vessel shape. A likely branch still needs evidence in the patient's scan.
 
-**Brain MR angiography.** In a separate test, we deliberately hid 88 branches in 24 scans. The expanded search found a viable route for 17, up from 1. None reached the first three suggestions per scan. In 21 original MR drafts only one missing branch met our strict test, so we need more independently traced cases.
+**Lung CT.** On a repeated benchmark of 143 held-out scans, we allowed three suggestions per scan. Of 243 missing branches, the local detector located **12** and restored **10** complete paths. With anatomical training and donor information, it located **9** and restored **6**. For 89 of the 243 missing branches, the search offered no location close enough to the fork. Improving the search is our next priority.
 
-**Disconnected pieces.** In a separate review of small gaps, the reference supported both ends and every new voxel in 82 of 133 proposed lung links and 5 of 7 brain links. Missing labels can also explain a disagreement. We left disputed fragments in place.
+**Brain MR angiography.** Only one missing branch in 21 original drafts met our strict definition. We also hid 88 branches in 24 separate scans. The search contained a viable route for 17. Neither detector in the transfer experiment restored any within three suggestions. We need more independently traced examples of naturally missed branches.
 
-**What participants can change.** Help us decide which disconnected pieces deserve review, when a scan ends too early to judge and what would make an edit trustworthy. The original masks remain intact. We have yet to show that suggestions save clinicians time.
-
-**Earlier kidney pilot.** In a ten-case subset of 29 public CTs, nnInteractive improved overlap in every case, yet boundary agreement within 3 mm worsened in four. MedGemma 2 changed its choice in 24 of 34 comparisons after the two outlines swapped positions. The examples below illustrate why the target definition matters.
+**Join the review.** Which findings deserve a second look? How should we handle a branch that leaves the scan? We keep uncertain pieces visible. The experiments have yet to demonstrate that anatomical guidance makes editing safer or faster.
 
 ## Technologies used
 
@@ -50,25 +46,42 @@ Can a reviewer find and correct more clinically meaningful errors in the same am
 
 # Illustrations
 
-## 1. Explore Atlas V
+## Anatomical atlas · Explore the reference
 
-<video controls muted playsinline preload="metadata" aria-label="Atlas V in SlicerWeb, from the whole body to the heart and abdomen" style="max-width:100%;width:800px" poster="media/atlas-v.jpg" src="media/atlas-v.mp4"></video>
+**1 · From the body to the heart.** Peel back muscle, fascia and bone to see how the heart sits inside the chest.
 
-[Watch the atlas tour (24 seconds)](media/atlas-v.mp4). Move through muscle, fascia and ribs to see how the heart, vessels and abdominal organs fit together.
+![Atlas V in SlicerWeb reveals successive layers from the muscles to the heart.](media/atlas-layers.gif)
 
-## 2. From a surface to a label map
+[Watch the Atlas V tour](media/atlas-v.mp4) · [See a vertebra as a surface and a label map](media/atlas-vertebra.mp4)
 
-<video controls muted playsinline loop preload="metadata" aria-label="Isolate the third lumbar vertebra and inspect its label map in three planes" style="max-width:100%;width:800px" poster="media/atlas-vertebra.jpg" src="media/atlas-vertebra.mp4"></video>
+**2 · Inspect the coronary tree.** Rotate a detailed human left coronary cast to see how smaller vessels branch off the main arteries.
 
-[Inspect L3 (10-second loop)](media/atlas-vertebra.mp4). The three outlines are slices through the atlas mask of the same vertebra. They show reference anatomy before any patient fitting.
+![The human left coronary arterial cast rotates in SlicerWeb.](media/coronary-tree.gif)
 
-## 3. Review one correction
+**3 · Follow one branch.** Watch the yellow route run through a single connected path. It illustrates continuity in the reference.
 
-<video controls muted playsinline preload="metadata" aria-label="Create a left kidney draft, compare the original and two proposed edits, then open a copy in Segment Editor" style="max-width:100%;width:800px" poster="media/anatomy-review.jpg" src="media/anatomy-review.mp4"></video>
+![One route through the coronary cast appears in yellow against the surrounding branches.](media/trace-branch.gif)
 
-[Follow the reviewer (30 seconds)](media/anatomy-review.mp4). MONAI Auto3DSeg creates the first mask on a clean CT. nnInteractive suggests places to check. Pause at 25 seconds to compare the original, the full edit and the edit restricted to 15 mm around a point. Which would you keep?
+## Anatomy Review · Work on a patient scan
 
-## 4. What exactly should the segmentation include?
+**4 · Create a draft.** Start with a clean abdominal CT, review the scan description and select the left kidney. MONAI Auto3DSeg creates the initial outline.
+
+![Anatomy Review in SlicerWeb moves from a clean CT to a left kidney draft.](media/scan-to-draft.gif)
+
+**5 · Compare edits.** Inspect an nnInteractive suggestion, limit the change to a small region and open a copy in Segment Editor. The original stays available.
+
+![A reviewer compares the original with full and local edits, then opens a copy in Segment Editor.](media/handoff.gif)
+
+[Watch the 30-second review](media/anatomy-review.mp4)
+
+**6 · Check a missing vein.** The top row shows CT and volume rendering. Below, compare the TotalSegmentator draft on the left with the proposal on the right. Yellow marks the site. Green marks the proposed extension. The moving lines illustrate continuity.
+
+![Four linked SlicerWeb views show a missing pulmonary vein and a gap beside two proposed edits.](media/vessel-review.gif)
+
+This selected demonstration comes from outside the benchmark. The vein ranked **tenth** in the detector's list. A reviewer limited to three checks would have missed it.
+
+## A question for participants · What should the segmentation include?
+
 
 ![The same prediction scored against kidney tissue alone and against tissue plus the mass. Full-volume Dice is 50.89% and 95.38% respectively.](media/renal-definition.jpg)
 
@@ -76,6 +89,8 @@ Can a reviewer find and correct more clinically meaningful errors in the same am
 
 # Background and References
 
+- The two coronary clips use the [Schwarz et al. human coronary cast](https://doi.org/10.34894/XYF65X), released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). We rendered the cast in SlicerWeb and highlighted one route.
+- The four-pane clip uses a cropped, resampled and windowed CT from [Armato et al., LIDC-IDRI, The Cancer Imaging Archive](https://doi.org/10.7937/K9/TCIA.2015.LO9QL9SX) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The masks show a prediction and proposed edits. We shortened the SlicerWeb recordings for these GIFs.
 - We used [LIDC-IDRI](https://www.cancerimagingarchive.net/collection/lidc-idri/) with assisted AirRC v6 artery and vein labels, and the cropped [TopCoW 2024](https://topcow24.grand-challenge.org/) arterial region. Controlled tests used [TubeTK MRI-Normals](https://data.kitware.com/#folder/5fc696de50a41e3d197cccc4) with [converted annotations](https://github.com/EllisLyu/TubeTK-Dateset-Annotation) and [IXI](https://brain-development.org/ixi-dataset/) with [released vessel masks](https://zenodo.org/records/17393202).
 
 - [SlicerWeb](https://github.com/Slicer/SlicerWeb) · [Segment Editor](https://slicer.readthedocs.io/en/latest/user_guide/modules/segmenteditor.html) · [MONAI Label](https://github.com/Project-MONAI/MONAILabel) · [SlicerLive](https://github.com/pieper/SlicerLive)
