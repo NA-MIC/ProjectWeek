@@ -15,29 +15,37 @@ key_investigators:
 
 # Project Description
 
-When a brain artery reopens after stroke treatment, which tissue goes on to show injury? A reviewer can ask that question at one anatomical location in 3D Slicer, moving from admission CT perfusion and CT angiography to follow-up diffusion MRI. Catheter angiograms, when available, add a before-and-after view of contrast passing through the treated artery.
+Which parts of the brain that received contrast late on admission show injury on follow-up MRI? Stroke Fate lets a reviewer pick a location in 3D Slicer, inspect the measured CT perfusion (CTP) curve and compare it with the opposite side. CT angiography (CTA) shows the nearby arteries. The reviewer can then reveal the registered MRI and see whether the location falls inside the lesion.
+
+A second question concerns the vessels. If a simulated angiogram fills in two waves, how much depends on the extracted vessel connections and how much depends on how the simulation moves the dye?
 
 ## Objective
 
-Let a second reviewer compare a threshold outline, a continuous injury estimate and the later MRI lesion on two public cases. Record one region of agreement and one of disagreement, with the acquired imaging coverage visible.
+Have a second reviewer work through two public ISLES’24 cases. For each case, record one region where an admission estimate agrees with the later MRI and one where it disagrees. Record when coverage, motion or a weak contrast signal prevents a comparison.
 
 ## Approach and Plan
 
-1. Select a region in the scanned perfusion slab and a comparison region on the opposite side. Play the measured contrast series and inspect both curves.
-2. Use CTA to locate the arterial territory. For a case with catheter angiograms, scrub the original projections before and after treatment. Keep each acquisition time visible.
-3. Reveal the registered MRI last. Check the alignment at the lesion and measure overlap only where both acquisitions cover the same anatomy.
+1. Pick tissue inside the scanned region. Read the estimated delay (Tmax, seconds) and relative cerebral blood flow (rCBF, percent) alongside the measured curve. Inspect the reference artery and the timing of each section of the scan.
+2. Compare the outlines for Tmax above 6 seconds and rCBF below 30% with the continuous injury score. Reveal the later MRI last. Check alignment and measure overlap only where both scans provide usable data.
+3. Trace a CTA branch back to the source slices. Review proposed connections in multiple planes. Compare the same tree before and after the proposed joins, keeping the injection and transport settings fixed. Then change those settings with the tree held fixed.
+4. Where available, play the acquired catheter angiograms separately. Record which branches are visible in each projection. Compare timing only when the acquisition times are known.
 
 ## Progress and Next Steps
 
-The prototype displays CT contrast curves, CTA anatomy, an experimental tissue-injury score and a follow-up lesion outline in Slicer. In a public-data pilot, a continuous model ranked injured tissue better than a single flow threshold but estimated lesion volume less accurately. This makes both the threshold and the MRI useful comparators. The public film below uses acquired CT perfusion and a separately rendered model overlay. The catheter projection review is a separate capability.
+**What the scans show.** Stroke Fate links tissue selection, contrast playback, delay, relative flow and follow-up MRI. The public video below shows measured contrast enhancement inside a CTA vessel mask. The coloured tissue overlay is a model estimate. The scanned region can miss part of a lesion or the site of a blockage.
+
+**What the estimates tell us.** In 12 public ISLES’24 cases, each held out in turn, the model combining perfusion maps and curves ranked later injury better than the 30% flow cutoff (mean average precision 0.169 versus 0.077). Its mean absolute error in lesion volume was larger (38.3 versus 25.6 mL). In a separate 86-patient analysis, adding time to artery reopening showed no clear improvement. Reopening time only approximates when blood reached the tissue again.
+
+**What the simulations tell us.** On 5,935 usable held-out synthetic curves, a weighted fit reduced mean absolute delay error from 2.18 to 1.12 seconds. It also missed more delays above six seconds, so we kept the existing default. We also compared the same CTA vessel tree before and after adding proposed connections. Both versions produced a second wave when simulated dye could travel in either direction. The late wave depended on a narrow connection already present in both trees. Its continuity remains uncertain on the source scan. A pressure-driven model with mixing at the neck inlets produced one peak in each tree. Several assumptions changed together, so the simulation cannot identify a single cause or establish actual blood flow.
+
+**Next steps.** Review weak signals and scan edges before filtering out small regions. Check whether averaging nearby curves recovers usable measurements without hiding small defects. Check spatial overlap alongside total volume. For angiography, verify narrow connections on the original CTA, then repeat the comparison with a fixed injection site and explicit rules for disconnected branches. The research prototype has no clinical validation.
 
 ## Technologies used
 
-- **Scan alignment.** NiBabel reads the NIfTI images and their spatial coordinates. SimpleITK resamples scans into the admission reference frame and can estimate a rigid alignment for a follow-up MRI. A lesion outline follows the transform of its parent scan. [SimpleITK](https://simpleitk.org/)
-- **Measured contrast and vessels.** NumPy and SciPy turn the acquired CT time series into enhancement curves and estimate when contrast arrives. For a vessel mask, scikit-image extracts a centreline and SciPy follows connected points to sample a branch.
-- **Perfusion delay.** A separate NumPy/SciPy calculation estimates Tmax by deconvolving the tissue signal against an arterial input curve. Where supplied, RAPID delay outlines serve as an external comparison. The injury model and the delay calculation produce different maps.
-- **Research injury estimate.** A scikit-learn pipeline standardizes perfusion features and fits logistic regression against follow-up MRI lesion labels. The public pilot evaluated the continuous score on held-out patients and compared it with a relative blood-flow threshold. [scikit-learn logistic regression](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression)
-- **Interactive review.** The Python Stroke Fate module uses Qt controls and Slicer’s VTK volumes to link a tissue pick, its curve and the MRI overlay. A separate 3D volume shows measured enhancement inside the scanned slab. Slicer Sequences provides frame-by-frame playback of acquired catheter X-ray projections when available. [Slicer Sequences](https://slicer.readthedocs.io/en/latest/user_guide/modules/sequences.html)
+- **Scan alignment.** NiBabel reads NIfTI coordinates. [SimpleITK](https://simpleitk.org/) aligns the follow-up MRI to the admission scan and applies the same transform to its lesion outline.
+- **Perfusion.** NumPy and SciPy estimate tissue response using a reference artery. The time to its peak gives Tmax. Its height relative to reference tissue gives a flow estimate. Supplied RAPID outlines provide a comparison for delayed tissue. Follow-up MRI supplies the lesion reference.
+- **Injury estimate.** A [scikit-learn logistic regression](https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression) combines perfusion features. Evaluation separates patients used for fitting from those used for testing.
+- **Vessel review.** scikit-image extracts centrelines. SciPy traces connected paths and simulates dye transport. Slicer, Qt and VTK link the 3D tree to source slices. [Slicer Sequences](https://slicer.readthedocs.io/en/latest/user_guide/modules/sequences.html) supports frame-by-frame review. The vessel comparisons use precomputed results.
 
 # Illustrations
 
