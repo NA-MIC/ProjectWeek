@@ -15,7 +15,7 @@ key_investigators:
 
 # Project Description
 
-**Can one CT support two cardiac simulations in 3D Slicer?** In Cardiac Rehearsal, a Franka robot scans the chest while a separate replay follows a catheter into the left ventricle. Both views use the same anatomy, heartbeat and simulated aortic flow.
+**Can one CT support two cardiac simulations in 3D Slicer?** In Cardiac Rehearsal, a Franka robot scans the chest while a separate replay follows a catheter into the left ventricle. Both views use the same anatomy, heartbeat and simulated aortic flow. Watch the CT sector follow the probe on the left and the catheter tip enter the beating ventricle on the right.
 
 We tested **Stephen Aylward’s [MONAI Physio Slicer extension](https://github.com/Project-MONAI/monai-physio-slicer)** with his experimental [Aortic Flow module (PR #5)](https://github.com/Project-MONAI/monai-physio-slicer/pull/5). The clips below use one public CT, S1088. Select a loop to open the full-size PNG.
 
@@ -36,19 +36,34 @@ Watch the red left ventricle. Its simulated volume changed by **30.7 mL** in our
 
 ## Objective
 
-Help a Slicer user decide whether to trust the geometry before running a procedure. Can we flag an unreliable heart fit or a gap in the artery while the user can still inspect and correct the masks?
+Can a Slicer user spot a poor heart fit, a gap in the artery or a misplaced flow sample before accepting a simulation? We want to make those checks repeatable on a new CT.
 
 ## Approach and Plan
 
 1. Compare the fitted heart with all four chamber boundaries. Flag missing labels and regions where the predicted motion folds tissue onto itself.
 2. Repeat a probe position at the same heartbeat phase and indentation. Compare the CT sector, chamber outlines and rib shadow.
 3. Inspect each bend in the catheter route from two angles alongside a fixed X-ray view. Ask specialists which apparent contacts are misleading.
+4. Save the ultrasound beam angle, sample location, pressure sites and cardiac phase. Repeat the measurements after a small change in probe position.
 
 ## Progress and Next Steps
+
+### Completed cardiac replays
 
 - **The fit changed the flow.** On the same aortic mesh, peak simulated speeds were **0.40, 0.07 and 0.42 m/s** in the order shown above. The three-way clip uses the same flow drawing method throughout. Volume change refers to the displayed cavity. The solver separately estimates inflow from a moving mask.
 - **The extension needed help.** On S1088 and the public chest CT example, the default [NV-Segment-CTMR](https://huggingface.co/nvidia/NV-Segment-CTMR) request missed the left ventricle. Explicit chamber requests recovered the labels. The public example also needed an adapted heart fit. On S1088 we kept the CADS anatomy and original aortic mesh for the matched comparison.
 - **What remains uncertain.** The inflow calculation reported local folding. All 600 flow steps converged in each matched run, but we lack measured flow and cine images for this case. We want to compare the predicted volume curve with a measured heartbeat before judging accuracy.
+
+### What the virtual instruments revealed
+
+In a separate S1088 experiment, a virtual Doppler sample and catheter read the same precomputed flow. With an artificial aortic narrowing, moving the sample just **8 mm upstream** changed peak velocity along the beam from **42.9 to 32.7 cm/s**. The flow field stayed fixed. The narrowing appears only in the simulation and colour overlay.
+
+We also compared predictions with catheter pressure and MRI velocity in eight conditions on two [Stanford printed aortas](https://doi.org/10.25740/ms528wr9373). Elastic walls reduced the mean absolute error in peak pressure drop from **11.8 to 8.2 mmHg**. One prediction still reached 53.9 mmHg against 24.9 measured. We have no measured pressures for S1088.
+
+### Related work in progress
+
+A separate Franka palpation experiment asks when a robot has enough evidence to report a simulated stiff spot. Across 8,748 simulated target trials on 36 held-out CT anatomies, the share of locations within 10 mm of the target on the surface rose from 93.68% to **96.25%**. The new search averaged 6.64 versus 6.27 presses and raised seven versus five alarms in 324 control trials. We kept the earlier controller as the baseline. Six Slicer cases show the fitted heartbeat and breathing alongside contact. The local respiratory disturbance at the probe is modelled separately.
+
+**Project Week test.** Ask a second user to review a new CT, flag a questionable connection and repeat a Doppler measurement at a saved location. Record the correction and how much the reading changes.
 
 ## What do I need for a new scan?
 
@@ -62,10 +77,10 @@ In an earlier six-scan test, **four catheter paths briefly left the artery label
 
 ## Technologies used
 
-- **Heartbeat and flow.** We adapted [Tutorial 13](https://github.com/Project-MONAI/monai-physio/blob/2026.12.0/tutorials/tutorial_13_combine_heart_and_lung_motion_chest_3d_ct.py) and [Tutorial 20](https://github.com/Project-MONAI/monai-physio/blob/2026.12.0/tutorials/tutorial_20_simulate_aorta_flow_3d_ns_chest_3d_ct.py) by Stephen Aylward and the [MONAI Physio team](https://github.com/Project-MONAI/monai-physio). Both S1088 workflows use [PhysicsNeMo](https://github.com/NVIDIA/physicsnemo) for motion and [Warp](https://github.com/NVIDIA/warp) for 3D flow in a rigid aorta. We assumed 60 beats/min and 120/80 mmHg.
+- **Heartbeat and flow.** We adapted [Tutorial 13](https://github.com/Project-MONAI/monai-physio/blob/2026.12.0/tutorials/tutorial_13_combine_heart_and_lung_motion_chest_3d_ct.py) and [Tutorial 20](https://github.com/Project-MONAI/monai-physio/blob/2026.12.0/tutorials/tutorial_20_simulate_aorta_flow_3d_ns_chest_3d_ct.py) by Stephen Aylward and the [MONAI Physio team](https://github.com/Project-MONAI/monai-physio). Both S1088 heart-fit workflows use [PhysicsNeMo](https://github.com/NVIDIA/physicsnemo) for motion and [Warp](https://github.com/NVIDIA/warp) for 3D flow in a rigid aorta. We assumed 60 beats/min and 120/80 mmHg.
 - **Probe and tissue.** SciPy solves the robot poses. [Newton](https://github.com/newton-physics/newton) precomputes chest deformation. PyTorch resamples the CT and [RaySim](https://github.com/isaac-for-healthcare/i4h-sensor-simulation/tree/main/ultrasound-simulator) generates the synthetic echo.
 - **Catheter and X-ray.** [FluoroSim](https://github.com/isaac-for-healthcare/i4h-sensor-simulation/tree/945948d79b54919ee1d5218f89362cbd501547a9/fluoro-simulator) projects the moving CT. We add the catheter and contrast in the same projection. The S1088 route is prescribed. The earlier lab film uses Blender and a separate wall model.
-- **Playback.** [3D Slicer](https://www.slicer.org/) and [VTK](https://vtk.org/) synchronize the views. We ran the extension’s workers outside Slicer and loaded the sequences in Slicer 5.12.4 on Linux. Neither device feeds forces back into the flow. These are unvalidated research simulations.
+- **Playback.** [3D Slicer](https://www.slicer.org/) and [VTK](https://vtk.org/) synchronize the views. We ran the extension’s workers outside Slicer and loaded the sequences in Slicer 5.12.4 on Linux. The displayed procedures replay precomputed results. Neither instrument changes the flow. Clinical accuracy remains untested.
 
 # Illustrations
 
@@ -219,6 +234,8 @@ At constant contact depth, an 18 mm slide brings a rib into the beam. Watch the 
 </details>
 
 # Background and References
+
+- [Nair et al., Stanford Cardiac MRI Research Group, 4D-FlowP MRI — Aortic Coarctation Phantom](https://doi.org/10.25740/ms528wr9373), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). We compared simulated pressures and velocities with measurements from the bench dataset.
 
 - **New comparison.** We adapted the CT of case S1088 from [Wasserthal et al., TotalSegmentator](https://doi.org/10.1148/ryai.230024), [CT dataset](https://doi.org/10.5281/zenodo.10047292), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), accessed through [CADS collection 0037](https://huggingface.co/datasets/mrmrx/CADS-dataset/tree/main/0037_totalsegmentator). We generated new masks, motion, flow and synthetic images.
 - **Extension.** Stephen Aylward and contributors, [MONAI Physio for 3D Slicer](https://github.com/Project-MONAI/monai-physio-slicer), [tested revision e89a6a7](https://github.com/Project-MONAI/monai-physio-slicer/tree/e89a6a71791dfbde94155efdc4d1aeae833c13b8) and [MONAI Physio 2026.12.0](https://github.com/Project-MONAI/monai-physio/releases/tag/2026.12.0).
