@@ -28,13 +28,13 @@ Compare two explicit neck definitions on one angiogram while holding the scan, s
 
 The Slicer prototype displays a public angiogram with the supplied sac and parent artery labels. It also shows simulated flow through that lumen. Our earlier aortic CT experiments gave mixed results when we used text to guide the boundary edit.
 
-**Which location should a reader review first?** Before outlining the neck, a reader has to find the aneurysm. Our four-pane Slicer view shows an MRI slice, two views of the same vessel surface and a 3D view of the published location. We tested whether combining evidence from neighbouring points, vessel shape and MRI signal could move useful suggestions up the list.
+**Which location should a reader review first?** Before outlining the neck, a reader has to find the aneurysm. We developed a ranking on 110 public Lausanne MR angiograms. On 39 other scans, reordering suggestions brought one additional marked location into the first two suggestions per scan, from 13 to 14 of 22. Both full lists matched 15 locations.
 
-**What we tested.** We developed the ranking on 110 public MR angiograms. We froze the rules and compared them on 39 different subjects from the same Lausanne dataset. Of those, 19 had 22 marked locations between them and 20 were controls. We kept the number of suggestions on each scan fixed.
+**Could we recover a discarded point?** Six of the seven misses had a nearby candidate before filtering. We used these examples to develop four checks based on vessel shape, MRI signal and nearby suggestions. Replaying the same 39 scans recovered four of the six and kept all 15 earlier matches. Unmatched suggestions fell from 75 to 72. These are development results.
 
-**What changed?** Reordering alone brought one more location into the first two suggestions per scan, from 13 to 14 of 22. Two locations moved to first place and one dropped from first to second. The full lists matched exactly the same 15 locations. Both produced 75 unmatched suggestions, including 34 on controls.
+Two of the four recovered points fell inside their marks. The other two counted under our 1 mm allowance. We match each suggestion to at most one published location and count each location once. A point qualifies if it lies inside the mask or within 1 mm of a labelled voxel centre.
 
-Moving the points as well as reordering them pushed two outside their reference masks. Both still counted under our 1 mm rule, which matches one suggestion to one location inside its mask or within 1 mm of a labelled voxel centre. We would keep the points fixed and show readers the revised order. We measured agreement with published locations. We still need to measure boundary accuracy and review time with readers.
+**What happened on new scans?** We fixed the rules and tested 23 different subjects from the same dataset. No list changed. Both versions found two of three marked locations and raised 38 alerts on the 20 controls. With only three marked scans, we cannot establish a detection benefit. A separate check after scoring recovered the miss by lowering the cutoff, at the cost of one extra alert on a control.
 
 **For Project Week.** Ask two readers to apply each written neck rule to one public case. Compare their widths in millimetres and check that the adjacent branch stays open. The paired measurements and independent review are still pending.
 
@@ -46,6 +46,20 @@ Moving the points as well as reordering them pushed two outside their reference 
 - **Geometry and flow.** For the existing flow example, PyVista and VTK clip and prepare the vessel surface, and TetGen fills the lumen with a tetrahedral mesh. SlicerSimVascular writes the case inputs. A Docker container runs svMultiPhysics with prescribed flow conditions, and Slicer displays velocity, pressure and wall shear. The neck-width experiment can be performed directly on the reviewed masks. [PyVista](https://docs.pyvista.org/) · [SlicerSimVascular](https://github.com/SimVascular/SlicerSimVascular) · [svMultiPhysics](https://github.com/SimVascular/svMultiPhysics)
 
 # Illustrations
+
+### When a nearby suggestion helps
+
+![Four Slicer views of an earlier MRI. The revised suggestion moves closer to the reference but stays just outside it.](media/phase19-recovery.gif)
+
+In the upper left, the original point is orange, the revised point is mint and the reference outline is gold. The nearest marked voxel is 1.70 mm from the first suggestion and 0.58 mm from the revised one. The vessel surface stays fixed. [Open the animation](media/phase19-recovery.gif).
+
+### When the filter removes the right point
+
+![Four Slicer views of the new missed case. The pink point inside the gold outline was removed before review.](media/phase19-filter-miss.png)
+
+On this new scan, the filter kept the orange point and dropped the pink one inside the mark. The pink point was visible only during the audit. The score of 0.037 fell just below the 0.040 cutoff. The score ranks suggestions. It does not estimate rupture risk. [Inspect the full-size image](media/phase19-filter-miss.png).
+
+### Anatomy and review order
 
 ![Public MR angiogram in 3D Slicer. The supplied mask separates the aneurysm sac (orange) and parent artery (blue).](media/aneurysm-anatomy.png)
 
@@ -65,4 +79,4 @@ A Lausanne development example with both ranking and point movement enabled. In 
 - [Royal Brisbane intracranial aneurysm dataset, OpenNeuro ds005096](https://openneuro.org/datasets/ds005096/versions/1.0.3) and [de Nys et al., dataset paper](https://doi.org/10.1038/s41597-024-03397-8)
 - [Slicer Segment Editor](https://slicer.readthedocs.io/en/latest/user_guide/modules/segmenteditor.html) and [nnInteractive](https://github.com/MIC-DKFZ/nnInteractive)
 
-The first image and video use the Brisbane scan and supplied segmentations from de Nys et al. The four-pane image uses a Lausanne scan and location mark from Di Noto et al. Both datasets are [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Slicer displays derived surfaces, reformatted images and review markers.
+The anatomy image and video use the Brisbane scan and supplied segmentations from de Nys et al. The four-pane images and animation use Lausanne scans and location marks from Di Noto et al. Both datasets are [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Slicer displays derived surfaces, reformatted images and review markers.
