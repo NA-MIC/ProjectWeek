@@ -15,30 +15,37 @@ key_investigators:
 
 # Project Description
 
-**Where would a second look help?** A missing artery branch can be easy to overlook. A kidney mass raises a different question. Should the outline include it? A useful review tool has to respect both the patient’s anatomy and the task.
+**Which vessel would you reconnect, and which would you leave alone?** On a chest CT, a small gap might interrupt a real vein. Joining it to the nearest bright structure could create a false connection to an artery. We want to learn when a suggestion makes this decision easier for a reviewer.
 
-We have two working prototypes in SlicerWeb. **Atlas V** lets us explore anatomy in 3D and as cross-sections. **Anatomy Review** lets a reviewer inspect an AI draft on a patient scan, compare possible edits and keep the original. Help us choose a case where seeing the expected anatomy alongside the patient might change a reviewer’s decision.
+In **Anatomy Review**, a reviewer can inspect a segmentation in SlicerWeb, try a change on a copy and keep the original. **Atlas V** provides a whole-body reference. In a separate vascular experiment (Atlas XXXVIII), we trained small models to compare possible routes using the scan and branching patterns learned from other patients. A four-pane SlicerWeb view shows the scan, volume rendering, original segmentation and proposed edit together.
 
 ## Objective
 
-Can we help a reviewer find a meaningful error faster while preserving the quality of the final segmentation? By the end of Project Week we aim to share one reproducible review task, a comparison with ordinary editing and a decision about what to build next.
+Can a reviewer find and correct more clinically meaningful errors in the same amount of time? We aim to leave Project Week with one reproducible review task, a comparison with ordinary editing and a decision about which suggestions to keep.
 
 ## Approach and Plan
 
-1. **Choose a difficult case together.** Bring a public example and a one-sentence rule for what to include. Possibilities include a renal mass, a cerebral artery branch in the ROAR aneurysm project or two touching bowel loops.
-2. **Change one thing at a time.** Start from the same draft. Compare manual review with a suggested correction. Then test whether a written instruction, an atlas view or a small error-detection model helps the reviewer find the right place. Allow the reviewer to make no change.
-3. **Measure the trade-off.** Record review time, missed errors and unnecessary edits. Have a second reviewer check the result. Match the measure to the task, such as boundary agreement for a mass or branch continuity for a vessel.
+1. **Inspect a difficult case.** Choose a public scan, trace a vessel from its parent to its tip and mark a gap, a false join or an uncertain fragment. Bring a different task if you have a clear rule for what belongs in the segmentation.
+2. **Compare decisions.** Review matched cases with and without suggestions. Rotate the two vessel views together, inspect the source slices and choose to reconnect, reject or defer. A second reviewer will check the edits independently.
+3. **Measure the trade-off.** Record review time, restored paths, new false connections and missed errors. Test whether anatomical guidance changes the decision when the candidate routes stay the same.
 
 ## Progress and Next Steps
 
-In a development pilot with 29 public CTs, we tested several ways to propose and review edits. On a ten-case subset, full nnInteractive edits improved kidney overlap in every case (mean Dice from 82.40% to 85.98%). Yet agreement on the boundary within 3 mm worsened in four. In a separate test, MedGemma 2 switched its choice in 24 of 34 comparisons when we swapped the positions of the two outlines.
+**Lung CT.** In a repeated benchmark on 143 held-out scans, we allowed three suggestions per scan. A warning flags a possible connection between vessels that should stay separate. The earlier ranking (Atlas XXXVII) restored 10 of 243 missing branches from fork to tip and triggered 13 possible shortcut warnings. The new ranking restored 6 and triggered 6 warnings. With the same training locations, teaching anatomy increased recoveries from 4 to 6. Consulting the atlas again at review still yielded 6. These small differences do not establish an atlas benefit.
 
-We have yet to establish whether Atlas V improves patient-specific segmentation or whether the workflow saves clinicians time. **Help shape the next experiment.** Clinicians can define an ambiguous boundary, developers can prototype a review cue, and researchers can help us test when to leave an outline alone.
+**Brain MR angiography.** In a separate test, we deliberately hid 88 branches in 24 scans. The expanded search found a viable route for 17, up from 1. None reached the first three suggestions per scan. In 21 original MR drafts only one missing branch met our strict test, so we need more independently traced cases.
+
+**Disconnected pieces.** In a separate review of small gaps, the reference supported both ends and every new voxel in 82 of 133 proposed lung links and 5 of 7 brain links. Missing labels can also explain a disagreement. We left disputed fragments in place.
+
+**What participants can change.** Help us decide which disconnected pieces deserve review, when a scan ends too early to judge and what would make an edit trustworthy. The original masks remain intact. We have yet to show that suggestions save clinicians time.
+
+**Earlier kidney pilot.** In a ten-case subset of 29 public CTs, nnInteractive improved overlap in every case, yet boundary agreement within 3 mm worsened in four. MedGemma 2 changed its choice in 24 of 34 comparisons after the two outlines swapped positions. The examples below illustrate why the target definition matters.
 
 ## Technologies used
 
 - **Atlas V.** We used Blender MCP to inspect source anatomy and Blender to build the editable model. CT data from 60 studies guided the shapes of 114 structures. The reference combines 3,078 surfaces in 26 layers, with binary label maps for 1,666 structures. Some layers are modeled estimates.
 - **Anatomy Review.** SlicerWeb displays the scan and runs the review interface. Local GPU services support whole-scan or targeted segmentation. We have tested Qwen3-VL for scan context, TotalSegmentator and MONAI Auto3DSeg for drafts, nnInteractive and its agent for interactive work, and MedGemma 2 for narrowly defined review questions. The reviewer can reject a change, accept a copy or continue in Segment Editor.
+- **Vessel review.** We compared alternative paths on TotalSegmentator lung drafts and VesSynth cerebral drafts. Coloured traces illustrate connectivity. They do not measure blood flow. The vascular reviewer is an experimental prototype.
 - **Future integration.** We welcome collaborators interested in shared review history through MONAI Label and a second viewer through SlicerLive.
 
 # Illustrations
@@ -68,6 +75,8 @@ We have yet to establish whether Atlas V improves patient-specific segmentation 
 [Inspect the comparison at full size](media/renal-definition.jpg). On this separate CT, the nnInteractive edit **reduced** 3D overlap from 62.45% to 50.89% for kidney tissue alone. It **increased** overlap from 75.25% to 95.38% when the mass counted. Both scores use the same prediction across both kidneys. The crop shows where the rules differ.
 
 # Background and References
+
+- We used [LIDC-IDRI](https://www.cancerimagingarchive.net/collection/lidc-idri/) with assisted AirRC v6 artery and vein labels, and the cropped [TopCoW 2024](https://topcow24.grand-challenge.org/) arterial region. Controlled tests used [TubeTK MRI-Normals](https://data.kitware.com/#folder/5fc696de50a41e3d197cccc4) with [converted annotations](https://github.com/EllisLyu/TubeTK-Dateset-Annotation) and [IXI](https://brain-development.org/ixi-dataset/) with [released vessel masks](https://zenodo.org/records/17393202).
 
 - [SlicerWeb](https://github.com/Slicer/SlicerWeb) · [Segment Editor](https://slicer.readthedocs.io/en/latest/user_guide/modules/segmenteditor.html) · [MONAI Label](https://github.com/Project-MONAI/MONAILabel) · [SlicerLive](https://github.com/pieper/SlicerLive)
 - [MONAI Auto3DSeg in Slicer](https://github.com/lassoan/SlicerMONAIAuto3DSeg) · [TotalSegmentator](https://github.com/wasserth/TotalSegmentator) · [nnInteractive](https://github.com/MIC-DKFZ/nnInteractive) · [nnInteractive Agent](https://github.com/MIC-DKFZ/nninteractive-agent) · [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) · [MedGemma](https://developers.google.com/health-ai-developer-foundations/medgemma)
