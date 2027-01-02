@@ -31,9 +31,11 @@ Find more genuine errors in the same review time without introducing new false c
 
 **Where should we look?** In Atlas XXXIX we trained separate lung and brain detectors. The visual atlas is for exploration. The detector uses a separate statistical atlas built from donor branches. It compares local direction, position and vessel shape. A likely branch still needs evidence in the patient's scan.
 
-**Lung CT.** On a repeated benchmark of 143 held-out scans, we allowed three suggestions per scan. Of 243 missing branches, the local detector located **12** and restored **10** complete paths. With anatomical training and donor information, it located **9** and restored **6**. For 89 of the 243 missing branches, the search offered no location close enough to the fork. Improving the search is our next priority.
+**Lung CT.** On a repeated benchmark of 143 held-out scans, we allowed three suggestions per scan. Of 243 missing branches, the local detector located **12** and restored **10** complete paths. With anatomical training and donor information, it located **9** and restored **6**. We counted a location when the suggestion started within 4 mm of the right artery or vein fork. A full repair had to reconnect the fork to the tip and follow the missing branch.
 
-**Brain MR angiography.** Only one missing branch in 21 original drafts met our strict definition. We also hid 88 branches in 24 separate scans. The search contained a viable route for 17. Neither detector in the transfer experiment restored any within three suggestions. We need more independently traced examples of naturally missed branches.
+**Why the ranking matters.** Checking all candidate routes against the reference revealed that 144 of the 243 branches had a viable route. After choosing one route per location, 127 still had a viable option. Most fell outside the first three suggestions. Can we show the right branch earlier without creating shortcuts?
+
+**Brain MR angiography.** Only one missing branch in 21 original drafts met our strict definition. We also hid 88 branches in 24 separate scans. The search contained a viable route for 17. In a separate transfer experiment, both versions of the detector restored zero within three suggestions. We need more independently traced examples of naturally missed branches.
 
 **Join the review.** Which findings deserve a second look? How should we handle a branch that leaves the scan? We keep uncertain pieces visible. The experiments have yet to demonstrate that anatomical guidance makes editing safer or faster.
 
