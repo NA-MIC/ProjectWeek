@@ -17,7 +17,7 @@ key_investigators:
 
 **Can one CT support two cardiac simulations in 3D Slicer?** In Cardiac Rehearsal, a Franka robot scans the chest while a separate replay follows a catheter into the left ventricle. Both views use the same anatomy, heartbeat and simulated aortic flow. Watch the CT sector follow the probe on the left and the catheter tip enter the beating ventricle on the right.
 
-We tested **Stephen Aylward’s [MONAI Physio Slicer extension](https://github.com/Project-MONAI/monai-physio-slicer)** with his experimental [Aortic Flow module (PR #5)](https://github.com/Project-MONAI/monai-physio-slicer/pull/5). The clips below use one public CT, S1088. Select a loop to open the full-size PNG.
+We tested **Stephen Aylward’s [MONAI Physio Slicer extension](https://github.com/Project-MONAI/monai-physio-slicer)** with his experimental [Aortic Flow module (PR #5)](https://github.com/Project-MONAI/monai-physio-slicer/pull/5). The paired clips immediately below use one public CT, S1088. Select a loop to open the full-size PNG.
 
 <div style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px">
   <a href="media/s1088-probe.png" style="flex:1 1 275px;min-width:0"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/previews/s1088-probe.png"><img src="media/s1088-probe.gif" alt="The Franka probe moves over the chest. The CT beam and synthetic echo follow its pose." width="49%" loading="lazy" style="display:block;width:100%;height:auto;border-radius:5px"></picture></a>
@@ -32,7 +32,7 @@ Watch the red left ventricle. Its simulated volume changed by **30.7 mL** in our
 
 <a href="media/s1088-fit.png" style="display:block;max-width:960px"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/previews/s1088-fit.png"><img src="media/s1088-fit.gif" alt="Left to right, original workflow, automatic fit and original fit with MONAI Physio Slicer. The middle ventricle contracts less." width="100%" loading="lazy" style="display:block;width:100%;height:auto;border-radius:5px"></picture></a>
 
-[Watch the three fits · 6 s](media/s1088-fit.mp4) · [Inspect the simulations](#illustrations) · [Scan requirements](#what-do-i-need-for-a-new-scan)
+[Watch the three fits · 6 s](media/s1088-fit.mp4) · [Latest experiments](#experiments-in-slicer) · [Scan requirements](#what-do-i-need-for-a-new-scan)
 
 ## Objective
 
@@ -59,9 +59,9 @@ In a separate S1088 experiment, a virtual Doppler sample and catheter read the s
 
 We also compared predictions with catheter pressure and MRI velocity in eight conditions on two [Stanford printed aortas](https://doi.org/10.25740/ms528wr9373). Elastic walls reduced the mean absolute error in peak pressure drop from **11.8 to 8.2 mmHg**. One prediction still reached 53.9 mmHg against 24.9 measured. We have no measured pressures for S1088.
 
-### Related work in progress
+### Autonomous liver palpation
 
-A separate Franka palpation experiment asks when a robot has enough evidence to report a simulated stiff spot. Across 8,748 simulated target trials on 36 held-out CT anatomies, the share of locations within 10 mm of the target on the surface rose from 93.68% to **96.25%**. The new search averaged 6.64 versus 6.27 presses and raised seven versus five alarms in 324 control trials. We kept the earlier controller as the baseline. Six Slicer cases show the fitted heartbeat and breathing alongside contact. The local respiratory disturbance at the probe is modelled separately.
+Can Franka find a simulated stiff spot with fewer presses? We tested stronger confirmation on 36 previously studied CTs and locked the rule before testing 36 new CTs. Comparing Lab XII with Lab XIII on the **new scans**, localization within 10 mm changed from **96.72%** to **96.88%** across 8,748 target trials. Average presses changed from **6.62 to 6.22**. False alarms changed from **2 to 1** in 324 control trials. Each CT contributed nine repeats per condition. The targets, forces and ultrasound are simulated. The heartbeat and breathing shown in seven interactive cases are modelled separately from the respiratory disturbance at the probe.
 
 **Project Week test.** Ask a second user to review a new CT, flag a questionable connection and repeat a Doppler measurement at a saved location. Record the correction and how much the reading changes.
 
@@ -80,9 +80,51 @@ In an earlier six-scan test, **four catheter paths briefly left the artery label
 - **Heartbeat and flow.** We adapted [Tutorial 13](https://github.com/Project-MONAI/monai-physio/blob/2026.12.0/tutorials/tutorial_13_combine_heart_and_lung_motion_chest_3d_ct.py) and [Tutorial 20](https://github.com/Project-MONAI/monai-physio/blob/2026.12.0/tutorials/tutorial_20_simulate_aorta_flow_3d_ns_chest_3d_ct.py) by Stephen Aylward and the [MONAI Physio team](https://github.com/Project-MONAI/monai-physio). Both S1088 heart-fit workflows use [PhysicsNeMo](https://github.com/NVIDIA/physicsnemo) for motion and [Warp](https://github.com/NVIDIA/warp) for 3D flow in a rigid aorta. We assumed 60 beats/min and 120/80 mmHg.
 - **Probe and tissue.** SciPy solves the robot poses. [Newton](https://github.com/newton-physics/newton) precomputes chest deformation. PyTorch resamples the CT and [RaySim](https://github.com/isaac-for-healthcare/i4h-sensor-simulation/tree/main/ultrasound-simulator) generates the synthetic echo.
 - **Catheter and X-ray.** [FluoroSim](https://github.com/isaac-for-healthcare/i4h-sensor-simulation/tree/945948d79b54919ee1d5218f89362cbd501547a9/fluoro-simulator) projects the moving CT. We add the catheter and contrast in the same projection. The S1088 route is prescribed. The earlier lab film uses Blender and a separate wall model.
+- **Liver palpation.** Newton and Warp precompute tissue response. The controller uses force and synthetic ultrasound. Stephen Aylward and the [MONAI Physio team](https://github.com/Project-MONAI/monai-physio) provided the heart and lung models used with NVIDIA PhysicsNeMo.
 - **Playback.** [3D Slicer](https://www.slicer.org/) and [VTK](https://vtk.org/) synchronize the views. We ran the extension’s workers outside Slicer and loaded the sequences in Slicer 5.12.4 on Linux. The displayed procedures replay precomputed results. Neither instrument changes the flow. Clinical accuracy remains untested.
 
 # Illustrations
+
+## Experiments in Slicer
+
+Open any loop for a full-resolution PNG. The first two pairs use the same CT anatomy with different simulation settings.
+
+### Measuring the same aorta
+
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px">
+  <a href="media/experiments/doppler.png" style="flex:1 1 300px;min-width:0"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/experiments/doppler.png"><img src="media/experiments/doppler.gif" alt="The moving Franka probe samples simulated velocity along the ultrasound beam." width="49%" loading="lazy" style="display:block;width:100%;height:auto;border-radius:5px"></picture></a>
+  <a href="media/experiments/pressure.png" style="flex:1 1 300px;min-width:0"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/experiments/pressure.png"><img src="media/experiments/pressure.gif" alt="A virtual catheter records local pressure and compares two aortic sites." width="49%" loading="lazy" style="display:block;width:100%;height:auto;border-radius:5px"></picture></a>
+</div>
+
+**Probe** · The angle changes the Doppler reading. **Catheter** · The pressure difference depends on where the two measurements are taken.
+
+### From the ventricle to the aorta
+
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px">
+  <a href="media/experiments/ventricle.png" style="flex:1 1 300px;min-width:0"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/experiments/ventricle.png"><img src="media/experiments/ventricle.gif" alt="Ventricular contraction alongside modelled wall stress, cavity volume and inflow." width="49%" loading="lazy" style="display:block;width:100%;height:auto;border-radius:5px"></picture></a>
+  <a href="media/experiments/stent.png" style="flex:1 1 300px;min-width:0"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/experiments/stent.png"><img src="media/experiments/stent.gif" alt="Illustrative stent expansion between separately simulated vessel states." width="49%" loading="lazy" style="display:block;width:100%;height:auto;border-radius:5px"></picture></a>
+</div>
+
+**Heartbeat** · This experiment derives inflow from the change in ventricular volume. Wall stress is illustrative because parts of the fitted mesh fold. **Reopening** · Peak mean speed fell from 96.0 to 30.7 cm/s between the narrowed and reopened models. The stent deployment is animated. We solved flow separately for each geometry.
+
+### Checking flow against measurements
+
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px">
+  <a href="media/experiments/benchmark.png" style="flex:1 1 300px;min-width:0"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/experiments/benchmark.png"><img src="media/experiments/benchmark.gif" alt="Mean absolute errors against catheter pressure and MRI velocity in two Stanford printed aortas." width="49%" loading="lazy" style="display:block;max-width:680px;width:100%;height:auto;border-radius:5px"></picture></a>
+</div>
+
+Elastic walls reduced both average errors on the [Stanford bench tests](https://doi.org/10.25740/ms528wr9373). Individual pressure predictions still varied widely.
+
+### When should Franka press again?
+
+<div style="display:flex;flex-wrap:wrap;gap:12px;margin:0 0 12px">
+  <a href="media/experiments/palpation.png" style="flex:1 1 300px;min-width:0"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/experiments/palpation.png"><img src="media/experiments/palpation.gif" alt="Franka checks a simulated liver target while 3D Slicer displays heart motion, breathing and synthetic ultrasound." width="49%" loading="lazy" style="display:block;width:100%;height:auto;border-radius:5px"></picture></a>
+  <a href="media/experiments/recheck.png" style="flex:1 1 300px;min-width:0"><picture><source media="(prefers-reduced-motion: reduce)" srcset="media/experiments/recheck.png"><img src="media/experiments/recheck.gif" alt="The force trace and ultrasound strain change as the probe presses once more." width="49%" loading="lazy" style="display:block;width:100%;height:auto;border-radius:5px"></picture></a>
+</div>
+
+**Search** · The robot samples the liver as the simulated chest moves. **Recheck** · Press eight confirms the same location as press seven. [Reveal the target](media/experiments/reveal.png) to see the 3.6 mm gap between the estimate in gold and the target in cyan.
+
+On the fresh scans, adding this check prevented one alarm but cost 30 net hits. Targets with an 8 mm radius accounted for 28 of those losses.
 
 ## One CT in two views
 
@@ -237,7 +279,7 @@ At constant contact depth, an 18 mm slide brings a rib into the beam. Watch the 
 
 - [Nair et al., Stanford Cardiac MRI Research Group, 4D-FlowP MRI — Aortic Coarctation Phantom](https://doi.org/10.25740/ms528wr9373), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). We compared simulated pressures and velocities with measurements from the bench dataset.
 
-- **New comparison.** We adapted the CT of case S1088 from [Wasserthal et al., TotalSegmentator](https://doi.org/10.1148/ryai.230024), [CT dataset](https://doi.org/10.5281/zenodo.10047292), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), accessed through [CADS collection 0037](https://huggingface.co/datasets/mrmrx/CADS-dataset/tree/main/0037_totalsegmentator). We generated new masks, motion, flow and synthetic images.
+- **New comparison.** We adapted the CT of case S1088 from [Wasserthal et al., TotalSegmentator](https://doi.org/10.1148/ryai.230024), [CT dataset](https://doi.org/10.5281/zenodo.10047292), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), accessed through [CADS collection 0037](https://huggingface.co/datasets/mrmrx/CADS-dataset/tree/main/0037_totalsegmentator). We generated new masks, motion, flow and synthetic images. The palpation illustration adapts another CT and organ masks from the same collection with simulated motion, contact and ultrasound.
 - **Extension.** Stephen Aylward and contributors, [MONAI Physio for 3D Slicer](https://github.com/Project-MONAI/monai-physio-slicer), [tested revision e89a6a7](https://github.com/Project-MONAI/monai-physio-slicer/tree/e89a6a71791dfbde94155efdc4d1aeae833c13b8) and [MONAI Physio 2026.12.0](https://github.com/Project-MONAI/monai-physio/releases/tag/2026.12.0).
 
 - [CT-ORG (Rister, Shivakumar, Nobashi and Rubin, TCIA, 2019)](https://doi.org/10.7937/tcia.2019.tt7f4v7o)
