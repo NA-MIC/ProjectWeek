@@ -36,16 +36,44 @@ Two of the four recovered points fell inside their marks. The other two counted 
 
 **What happened on new scans?** We fixed the rules and tested 23 different subjects from the same dataset. No list changed. Both versions found two of three marked locations and raised 38 alerts on the 20 controls. With only three marked scans, we cannot establish a detection benefit. A separate check after scoring recovered the miss by lowering the cutoff, at the cost of one extra alert on a control.
 
+**Can the MRI distinguish two nearly identical scores?** We compared how much of the area around each point lay within the vessel mask and how much was bright on the MRI. A rule designed on those two examples recovered the miss and rejected the control point. It required a gap of at least 20 percentage points between vessel occupancy and bright signal, with minimum levels for both. On 17 new controls it blocked all three extra alerts that a lower cutoff would have added. The original 34 remained. This test had no new positive cases.
+
+**Does MRI help rank locations on new scans?** We ran a separate whole-scan search on the same 17 controls and 20 new subjects with 25 marked locations. These 20 subjects lacked a documented test split for the published aneurysm detector, so we excluded that detector from this comparison. With three suggestions per scan, vessel geometry alone matched 12 of 25 locations. Adding MRI signal matched 13. Seven locations entered the list and six dropped out. Counting only suggestions inside a mark gave 10 of 25 for each ranking. Both produced 51 control alerts by design. The small net change hides those losses. We kept the original ranking.
+
 **For Project Week.** Ask two readers to apply each written neck rule to one public case. Compare their widths in millimetres and check that the adjacent branch stays open. The paired measurements and independent review are still pending.
 
 ## Technologies used
 
 - **Source images and labels.** pynrrd reads the public MR angiogram and pydicom writes a derived DICOM series, preserving voxel values and orientation. Slicer’s DICOM module imports the scan. Its Segmentation and Segment Editor tools display and edit the supplied sac and parent-artery labels against the original anatomy. [pydicom](https://pydicom.github.io/) · [Slicer Segment Editor](https://slicer.readthedocs.io/en/latest/user_guide/modules/segmenteditor.html)
-- **Reviewing locations.** We used the [public detector and its subject splits](https://github.com/connectomicslab/Aneurysm_Detection) with our own candidate ranking. The paired views in 3D Slicer use the same vessel segmentation. The published location marks appear only during evaluation and review.
+- **Reviewing locations.** We used the [public detector and its subject splits](https://github.com/connectomicslab/Aneurysm_Detection) with our own candidate ranking. The paired views in 3D Slicer use the same vessel segmentation. We used [VesSynth](https://github.com/chiara-mauri/VesSynth) to estimate vessel shape. For the separate comparison we trained two Extra Trees ranking models on the same 149 earlier scans. We saved the new predictions before obtaining the test masks.
 - **Text-guided drafting.** In the earlier aortic CT experiment, an OpenAI GPT model interpreted the written instruction and the nnInteractive Agent placed spatial prompts. nnInteractive produced a 3D candidate. The aneurysm module can hand the selected scan to that agent. The comparison of two written aneurysm-neck rules still needs independent expert outlines. [nnInteractive Agent](https://github.com/MIC-DKFZ/nninteractive-agent)
 - **Geometry and flow.** For the existing flow example, PyVista and VTK clip and prepare the vessel surface, and TetGen fills the lumen with a tetrahedral mesh. SlicerSimVascular writes the case inputs. A Docker container runs svMultiPhysics with prescribed flow conditions, and Slicer displays velocity, pressure and wall shear. The neck-width experiment can be performed directly on the reviewed masks. [PyVista](https://docs.pyvista.org/) · [SlicerSimVascular](https://github.com/SimVascular/SlicerSimVascular) · [svMultiPhysics](https://github.com/SimVascular/svMultiPhysics)
 
 # Illustrations
+
+## Four views in 3D Slicer
+
+The upper left switches from an anatomy atlas to the person's MRI. Compare the suggestions in the upper right and lower left. The lower right shows the MRI in 3D. Gold marks the published location when available. The rings are visual guides. We measured distances in three dimensions.
+
+### MRI signal and vessel shape
+
+<video controls muted playsinline preload="metadata" aria-label="MRI signal and vessel shape" style="max-width:100%;width:960px" src="media/phase20-slicer.mp4"></video>
+
+[Open Phase 20 (MP4, 1:00)](media/phase20-slicer.mp4). The two development examples start at 0:00 and 0:10. Pink shows a rejected point. At 0:20, see an extra alert blocked on a new control. The separate ranking test starts at 0:30 with a gain, followed by a loss at 0:40 and a match both models kept at 0:50.
+
+### Recovering a filtered suggestion
+
+<video controls muted playsinline preload="metadata" aria-label="Recovering a filtered suggestion" style="max-width:100%;width:960px" src="media/phase19-slicer.mp4"></video>
+
+[Open Phase 19 (MP4, 1:40)](media/phase19-slicer.mp4). The first five cases illustrate development decisions. At 1:10 and 1:30, compare the two discarded candidates that prompted the next experiment.
+
+### Choosing which suggestion to review first
+
+<video controls muted playsinline preload="metadata" aria-label="Choosing which suggestion to review first" style="max-width:100%;width:960px" src="media/phase18-slicer.mp4"></video>
+
+[Open Phase 18 (MP4, 1:10)](media/phase18-slicer.mp4). The first example moves a matching suggestion from second to first. At 0:40 the locations stay fixed and only the order changes.
+
+## Still images and earlier examples
 
 ### When a nearby suggestion helps
 
@@ -79,4 +107,6 @@ A Lausanne development example with both ranking and point movement enabled. In 
 - [Royal Brisbane intracranial aneurysm dataset, OpenNeuro ds005096](https://openneuro.org/datasets/ds005096/versions/1.0.3) and [de Nys et al., dataset paper](https://doi.org/10.1038/s41597-024-03397-8)
 - [Slicer Segment Editor](https://slicer.readthedocs.io/en/latest/user_guide/modules/segmenteditor.html) and [nnInteractive](https://github.com/MIC-DKFZ/nnInteractive)
 
-The anatomy image and video use the Brisbane scan and supplied segmentations from de Nys et al. The four-pane images and animation use Lausanne scans and location marks from Di Noto et al. Both datasets are [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Slicer displays derived surfaces, reformatted images and review markers.
+The anatomy image and video use the Brisbane scan and supplied segmentations from de Nys et al. The four-pane videos, images and animation use public Lausanne scans and location marks from Di Noto et al. Both datasets are [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Slicer displays derived surfaces, reformatted images and review markers.
+
+The orientation atlas uses selected, grouped and recoloured [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) models, © The Database Center for Life Science, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The atlas is separate from each individual scan.
